@@ -46,9 +46,9 @@ sources:
   - title: "Odd tiles in a perfect squared square"
     authors: ["Sinity"]
     type: paper
-    relationship: background
+    relationship: adapts
     id: "https://hexagonmath.org/2612.05367"
-    note: "The eight-and-nine odd tile bound; its Lean proof is reused as SquareParity.lean."
+    note: "The eight-and-nine odd tile bound. Its Lean proof (github.com/Sinity/odd-tiles) is adapted here as SquareParity.lean, with definitions exposed; the deletion theorems are new."
 status:
   scope: >-
     The unconditional theorems and witnesses listed in comparator.json, in the
