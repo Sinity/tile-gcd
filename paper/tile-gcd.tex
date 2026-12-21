@@ -1,0 +1,701 @@
+% The tile gcd of perfect squared rectangles under deletion. Compile twice with pdfLaTeX.
+% Fonts: TeX Gyre Pagella (newpx), Source Sans Pro. No external figures or shell escape.
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+% Select the T1 family directly. No LY1 encoding is required.
+\makeatletter
+\newcommand*{\SourceSansPro@scale}{0.94}
+\makeatother
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  pdfauthor={Sinity},pdftitle={The tile gcd of perfect squared rectangles under deletion},
+  pdfsubject={How many tiles of a perfect squared rectangle determine the gcd of the sides},
+  pdfkeywords={perfect squared rectangles, perfect squared squares, gcd, Lean, Mathlib}}
+\urlstyle{same}
+\definecolor{lacquer}{HTML}{994925}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{amber}{HTML}{FFF4DC}
+\newcommand{\pmark}{\hfill\textcolor{jade}{$\blacksquare$}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\renewcommand{\baselinestretch}{1.04}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=7500
+\raggedbottom
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{DISCRETE GEOMETRY}}
+\fancyhead[R]{\masthead{The tile gcd under deletion}}
+\fancyfoot[L]{\masthead{\hyperref[lean]{Lean verification}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[evidence]{Computational evidence}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}21 December 2026}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{
+  \fancyhead[L]{\color{jade}\smallcapline{TILINGS}}
+  \fancyhead[R]{\masthead{21 December 2026}}
+}
+
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+\makeatother
+\newcommand{\parttitle}[2]{%
+  \Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\pdfbookmark[1]{#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\nobreak}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\nm}{\operatorname{nm}}
+\newcommand{\lean}[1]{\leavevmode{\color{jade}\ttfamily\detokenize{#1}}}
+\newcommand{\stitle}[2]{\parttitle{#1}{#2}}
+\newcommand{\captext}[2]{\par\vspace{3pt}{\small\sffamily\color{muted}\textcolor{jade}{\bfseries #1}\enspace #2\par}\vspace{3pt}}
+\newcommand{\lead}[1]{\par\noindent{\color{ink}\bfseries #1}\enspace}
+% Kernel-checked statement: number, Lean name.
+\newcommand{\thm}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Theorem #1}\enspace{\small(\lean{#2})}\enspace\itshape}
+\newcommand{\cthm}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Conditional theorem #1}\enspace{\small(\lean{#2})}\enspace\itshape}
+\newcommand{\lem}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Lemma #1}\enspace{\small(\lean{#2})}\enspace\itshape}
+\newcommand{\upr}{\upshape\par}
+\newcommand{\pf}{\par\noindent{\color{muted}\sffamily\bfseries Proof.}\enspace}
+\newcommand{\claim}[1]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{lacquer}\bfseries #1}\enspace\itshape}
+\renewcommand{\cite}[1]{\textcolor{jade}{[#1]}}
+
+\begin{document}
+\color{bodyink}
+\thispagestyle{opening}
+\pdfbookmark[0]{The tile gcd of perfect squared rectangles under deletion}{title}
+{\fontsize{28}{33}\selectfont\bfseries\color{ink}The tile gcd of perfect squared\\[-1pt]rectangles under deletion\par}
+\vspace{6pt}
+{\large Sinity\par}
+{\color{muted}\small Directed by Sinity. AI systems developed the proofs, the Lean formalization, the computations and the text. No human mathematical review.\par}
+\vspace{8pt}
+\hairline
+\vspace{9pt}
+
+{\small
+\lead{Abstract.}
+A perfect squared rectangle is a rectangle dissected into at least two squares
+of pairwise distinct integer sides. Let $g$ be the gcd of the sides. We ask how
+many tiles must be deleted before the gcd of the remaining sides can change.
+On every rectangle, deleting at most two tiles never changes $g$: in a
+primitive dissection every modulus $m\ge2$ fails to divide at least three sides,
+and Bouwkamp's $259\times261$ rectangle shows both statements are sharp. If $m$
+divides both reduced board sides, at least six sides are not multiples of $m$.
+On a square board, deleting at most seven tiles never doubles $g$, and the
+perfect square of side $110$ shows that eight deletions can change it. The
+number of sides prime to $3$ is congruent to the area modulo $3$, and virtual
+sides that are potential differences along both axes are proportional to the
+true sides. All of these statements and the witnesses are verified in Lean~4
+with Mathlib. Seven-deletion invariance on squares is proved conditionally on
+one named hypothesis: every prime fails to divide at least eight sides of a
+primitive perfect squared square. Exact computations that support this
+hypothesis, and further conjectures, are reported separately and are not
+formally verified.\par}
+
+\vspace{4pt}
+{\small\color{muted}\textbf{MSC 2020:} 52C20 (primary); 05B45, 11A05, 68V15.\quad
+\textbf{Keywords:} perfect squared rectangle, perfect squared square, greatest common divisor, Lean, Mathlib.\par}
+
+\stitle{1}{Introduction}
+
+Dissections of rectangles and squares into squares of distinct sizes have been
+studied since Brooks, Smith, Stone and Tutte \cite{2} related them to electrical
+networks; Bouwkamp, Duijvestijn and others then catalogued them by computer
+\cite{3,4,5}, and the catalogues are maintained by Anderson \cite{1}. All
+sides are integers after scaling. Divide by the gcd of the sides; the result is
+a \emph{primitive} dissection, whose sides have gcd one.
+
+The gcd is a global quantity, yet a single tile is never forced by divisibility:
+any one side may be divisible by a given prime. This paper asks how many tiles
+must be removed from the list of sides before the gcd of what remains can
+differ from the gcd of the whole list. Equivalently, for a prime $p$ and a
+primitive dissection, how many sides can fail to be multiples of $p$? If at
+least $k+1$ sides are nonmultiples of every prime, deleting $k$ tiles cannot
+change the gcd.
+
+The parity case on squares was settled in our earlier paper \cite{6}: a
+primitive perfect squared square has at least eight odd sides on an even board
+and nine on an odd board, as Anderson had observed in the catalogues \cite{1}.
+Brooks, Smith, Stone and Tutte proved that at least three reduced sides of a
+perfect rectangle are even \cite{2}; the statements below concern the
+complementary quantity, sides \emph{not} divisible by a modulus.
+
+\subsection*{Results}
+
+Write $S$ for the set of tile sides of a dissection of a $W\times H$ board and
+\[
+\nm_m(S)=\{\,i\in S: m\nmid i\,\}
+\]
+for the sides that are not multiples of $m$. All theorems below are verified in
+Lean (Section~\hyperref[lean]{10}); their Lean names are given in parentheses.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright}p{0.48\linewidth}>{\raggedright}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
+\toprule
+\textsf{\textbf{Statement}} & \textsf{\textbf{Boards}} & \textsf{\textbf{Sharpness}}\\
+\midrule
+$|\nm_m(S)|\ge3$ for every $m\ge2$ (primitive) & rectangles & Bouwkamp $259\times261$, $m=2$\\
+deleting $\le2$ tiles keeps the gcd & rectangles & three deletions can change it\\
+$|\nm_m(S)|\ge6$ if $m\mid W$ and $m\mid H$ (primitive) & rectangles & ---\\
+$\le5$ deletions never multiply the gcd by a prime dividing both reduced sides & rectangles & ---\\
+deleting $\le7$ tiles never doubles the gcd & squares & side $110$: eight deletions double it\\
+$|\nm_3(S)|\equiv WH \pmod 3$ & rectangles & $781\times680$ has $5$ when $WH\equiv2$\\
+virtual sides compatible on both axes are proportional to $S$ & rectangles & ---\\
+\midrule
+$\le7$ deletions keep the gcd, \emph{if} \textsf{EightNonmultiples} & squares & side $110$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Taken together, the unconditional results say: on a square board, deleting up to
+seven tiles can change the gcd only by an odd factor; deleting up to five tiles
+can change it only by a product of odd primes that do not divide the reduced
+board side; and deleting up to two tiles never changes the gcd of any perfect
+squared rectangle.
+
+The last row is conditional. Its hypothesis, called \lean{EightNonmultiples} in
+the formalization, states that every prime fails to divide at least eight sides
+of every primitive perfect squared square. Only $p=2$ is proved. Section~\hyperref[evidence]{9}
+reports a computer-assisted argument for the remaining primes, which has not been
+formalized, together with further computations and conjectures. Those results
+are labelled as evidence throughout.
+
+\begin{center}
+\begin{tikzpicture}[x=0.23755mm,y=0.23755mm]
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,131) rectangle ++(130,130);
+\node[font=\sffamily\footnotesize,text=muted] at (65.0,196.0) {130};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (131,0) rectangle ++(72,72);
+\node[font=\sffamily\footnotesize,text=muted] at (167.0,36.0) {72};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (131,72) rectangle ++(60,60);
+\node[font=\sffamily\footnotesize,text=muted] at (161.0,102.0) {60};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (191,72) rectangle ++(28,28);
+\node[font=\sffamily\scriptsize,text=muted] at (205.0,86.0) {28};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (191,100) rectangle ++(32,32);
+\node[font=\sffamily\scriptsize,text=muted] at (207.0,116.0) {32};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (203,0) rectangle ++(56,56);
+\node[font=\sffamily\footnotesize,text=muted] at (231.0,28.0) {56};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (203,56) rectangle ++(16,16);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (219,56) rectangle ++(40,40);
+\node[font=\sffamily\footnotesize,text=muted] at (239.0,76.0) {40};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (219,96) rectangle ++(4,4);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (223,96) rectangle ++(36,36);
+\node[font=\sffamily\scriptsize,text=muted] at (241.0,114.0) {36};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (0,0) rectangle ++(131,131);
+\node[font=\sffamily\footnotesize,text=lacquer] at (65.5,65.5) {131};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (130,131) rectangle ++(1,1);
+\filldraw[draw=white,fill=warm,line width=0.6pt] (130,132) rectangle ++(129,129);
+\node[font=\sffamily\footnotesize,text=lacquer] at (194.5,196.5) {129};
+\draw[ink,line width=0.7pt] (0,0) rectangle (259,261);
+\end{tikzpicture}
+\hspace{12mm}
+\begin{tikzpicture}[x=0.56364mm,y=0.56364mm]
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,0) rectangle ++(60,60);
+\node[font=\sffamily\footnotesize,text=muted] at (30.0,30.0) {60};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (60,0) rectangle ++(50,50);
+\node[font=\sffamily\footnotesize,text=muted] at (85.0,25.0) {50};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,60) rectangle ++(24,24);
+\node[font=\sffamily\footnotesize,text=muted] at (12.0,72.0) {24};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (24,60) rectangle ++(22,22);
+\node[font=\sffamily\footnotesize,text=muted] at (35.0,71.0) {22};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (46,60) rectangle ++(14,14);
+\node[font=\sffamily\scriptsize,text=muted] at (53.0,67.0) {14};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (67,73) rectangle ++(16,16);
+\node[font=\sffamily\footnotesize,text=muted] at (75.0,81.0) {16};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (46,74) rectangle ++(8,8);
+\node[font=\sffamily\scriptsize,text=muted] at (50.0,78.0) {8};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (54,74) rectangle ++(6,6);
+\node[font=\sffamily\scriptsize,text=muted] at (57.0,77.0) {6};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (83,77) rectangle ++(12,12);
+\node[font=\sffamily\scriptsize,text=muted] at (89.0,83.0) {12};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (24,82) rectangle ++(2,2);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (26,82) rectangle ++(28,28);
+\node[font=\sffamily\footnotesize,text=muted] at (40.0,96.0) {28};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,84) rectangle ++(26,26);
+\node[font=\sffamily\footnotesize,text=muted] at (13.0,97.0) {26};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (67,89) rectangle ++(4,4);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (92,92) rectangle ++(18,18);
+\node[font=\sffamily\footnotesize,text=muted] at (101.0,101.0) {18};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (60,50) rectangle ++(23,23);
+\node[font=\sffamily\footnotesize,text=lacquer] at (71.5,61.5) {23};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (83,50) rectangle ++(27,27);
+\node[font=\sffamily\footnotesize,text=lacquer] at (96.5,63.5) {27};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (60,73) rectangle ++(7,7);
+\node[font=\sffamily\scriptsize,text=lacquer] at (63.5,76.5) {7};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (95,77) rectangle ++(15,15);
+\node[font=\sffamily\scriptsize,text=lacquer] at (102.5,84.5) {15};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (54,80) rectangle ++(13,13);
+\node[font=\sffamily\scriptsize,text=lacquer] at (60.5,86.5) {13};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (71,89) rectangle ++(21,21);
+\node[font=\sffamily\footnotesize,text=lacquer] at (81.5,99.5) {21};
+\filldraw[draw=white,fill=warm,line width=0.6pt] (92,89) rectangle ++(3,3);
+\filldraw[draw=white,fill=warm,line width=0.6pt] (54,93) rectangle ++(17,17);
+\node[font=\sffamily\footnotesize,text=lacquer] at (62.5,101.5) {17};
+\draw[ink,line width=0.7pt] (0,0) rectangle (110,110);
+\end{tikzpicture}
+\end{center}
+\captext{Figure 1.}{Left: Bouwkamp's $259\times261$ rectangle of order~13 \cite{3}.
+Its only odd sides are $1$, $129$ and $131$ (shaded); deleting them leaves gcd $2$.
+Right: the perfect squared square of side $110$ and order~22 \cite{7}. Its eight odd
+sides $3,7,13,15,17,21,23,27$ are shaded; deleting them leaves gcd $2$. Both
+dissections are checked cell by cell in Lean.}
+
+\subsection*{Prior work}
+
+The catalogues \cite{1,3,4,5} and the classical theory \cite{2} contain parity
+observations and constructions but, as far as our search of the literature,
+the squaring.net pages, MathOverflow, arXiv and OEIS shows, no statement about
+invariance of the gcd under deletion of tiles and no bounds on nonmultiples of
+an odd prime. Anderson \cite{1} records the eight and nine odd tiles of squares
+as observations, with DeVincentis's area argument modulo four; \cite{6} proves
+them. Bouwkamp's three-odd rectangle \cite{3} appears also in Moss's account
+\cite{8}. Henle and Henle \cite{9} complete partial dissections with larger
+squares, which prescribes small tiles in a rectangle; that is a different
+question. We make no claim of priority beyond this search.
+
+\stitle{2}{The grid model}
+
+\lead{Definition.} Let $W,H$ be positive integers, $S$ a finite set of positive
+integers with $|S|\ge2$, and $x,y\colon\N\to\N$. The structure
+\lean{Rect W H S x y} asserts that for each $i\in S$ the square
+$[x_i,x_i+i]\times[y_i,y_i+i]$ lies in $[0,W]\times[0,H]$; that any two of these
+squares are separated along one axis; and that $\sum_{i\in S} i^2=WH$. Hence
+the squares cover the board. Indexing tiles by their sides makes the sizes
+distinct. A perfect squared square is the case $W=H$.
+
+A perfect squared rectangle with real coordinates has commensurable sides, so
+after scaling it is an instance of this model; this interpretive step is not
+formalized. Inside the model, the following identities do all the work. A
+\emph{unit column} is $[c,c+1]\times[0,H]$ for an integer $0\le c<W$; unit rows
+are defined likewise.
+
+\lem{2.1}{colSum, leftSum, weighted}
+The tiles meeting a unit column have total side $H$. On a unit row through a tile
+$i$, the tiles to the left of $i$ have total side $x_i$. More generally, for
+weights $f,g$ on unit columns and rows,
+$\sum_{i\in S}\bigl(\sum_{c\in[x_i,x_i+i)}f(c)\bigr)\bigl(\sum_{r\in[y_i,y_i+i)}g(r)\bigr)
+=\bigl(\sum_{c<W}f(c)\bigr)\bigl(\sum_{r<H}g(r)\bigr)$.\upr
+
+\pf Sum $f(c)g(r)$ over the unit cells, first over the board and then tile by
+tile; the tiles partition the cells. Indicator weights give the first two
+statements.\pmark
+
+Reducing these identities modulo $m$ discards the multiples of $m$: the
+nonmultiples meeting any unit column have total side $\equiv H\pmod m$, and
+those to the left of tile $i$ on a row through it sum to $x_i\pmod m$
+(\lean{colMod}, \lean{leftMod}). A unit column and a unit row share at most one
+tile, the one containing their common cell.
+
+\thm{2.2}{scale}
+Let $g$ be the gcd of $S$. Every coordinate and both board sides are multiples
+of $g$, and dividing everything by $g$ gives a primitive dissection
+$\mathrm{Rect}\ W'\,H'\,S'\,x'\,y'$ with $W=gW'$, $H=gH'$ and $S=gS'$.\upr
+
+\pf By Lemma~2.1 each $x_i$, $y_i$, $W$ and $H$ is a sum of sides.\pmark
+
+\thm{2.3}{transfer}
+For any finite set $D$ there are a primitive quotient as in Theorem~2.2 and
+$D'\subseteq S'$ with $|D'|\le|D|$ and
+$\gcd(S\setminus D)=g\cdot\gcd(S'\setminus D')$.\upr
+
+Thus all deletion statements reduce to primitive dissections. If
+$|D'|<|\nm_p(S')|$ for every prime $p$, some side outside $D'$ escapes each
+prime and $\gcd(S'\setminus D')=1$ (\lean{sdiff_gcd_eq_one}). Deletion bounds
+are therefore lower bounds on $|\nm_p|$.
+
+\stitle{3}{Three nonmultiples and two deletions}
+
+\thm{3.1}{three_nonmult}
+In a primitive perfect squared rectangle, every modulus $m\ge2$, prime or not,
+fails to divide at least three sides.\upr
+
+\pf Let $E=\nm_m(S)$; it is nonempty because the gcd is one. Suppose $|E|\le2$.
+
+\emph{One tile.} If $E=\{a\}$, every unit column has nonmultiple sum $0$ or $a$,
+and both are $\equiv H$. Since $a\not\equiv0$, either every column meets $a$ or
+none does; the latter is impossible because some column meets $a$. So $a$ spans
+the width, and by the same argument the height. Then $a$ is the whole board,
+contradicting $|S|\ge2$.
+
+\emph{Two tiles.} Let $E=\{a,b\}$. On the horizontal axis the function
+$c\mapsto[c\in a]\,a+[c\in b]\,b$ is constant modulo $m$. Where the projection of
+$a$ begins or ends strictly inside $[0,W]$ the sum changes by $\pm a\not\equiv0$
+unless $b$ begins or ends there in compensation, and similarly for $b$.
+Following these endpoints shows that the two projections are consecutive
+intervals that partition $[0,W]$ (\lean{axis2}). The same holds vertically, so
+the two tiles sit in opposite corners, and $W=H=a+b$. Say $x_a=0$ and $x_b=a$. The two tiles are
+separated vertically as well, so on the unit row through the bottom of $b$ no
+nonmultiple lies to the left of $b$. By Lemma~2.1 modulo $m$,
+$x_b=a\equiv0$, a contradiction.\pmark
+
+\thm{3.2}{delete_two}
+Deleting at most two tiles from a perfect squared rectangle never changes the
+gcd of the sides.\upr
+
+\pf Combine Theorem~2.3, the remark after it, and Theorem~3.1.\pmark
+
+\thm{3.3}{Witness.sharp_two, Witness.three_deletions_change}
+Bouwkamp's $259\times261$ rectangle of order~13 is primitive and has exactly three
+odd sides. Deleting them leaves sides with gcd~$2$.\upr
+
+Both bounds are therefore sharp. The rectangle is compound: a $131$, a $1$ and a
+$129$ form a staggered chain, and the remaining $128\times132$ region is Moroń's
+$32\times33$ rectangle scaled by four (Figure~1). The written analysis in
+\texttt{notes/three-odd.md} shows that this staggered shape is forced whenever
+three deletions change the gcd and that $13$ is the least order; that analysis is
+not formalized. It also reports that the rectangle contradicts Lemma~6 of
+Sadeghi Bigham et al.\ \cite{10}.
+
+\stitle{4}{Moduli dividing both board sides}
+
+If $m$ divides $W$ and $H$, a unit column cannot meet exactly one nonmultiple:
+its sum would be a single side $\not\equiv0\equiv H$. This rules out the corner
+configurations of Theorem~3.1 and gives more.
+
+\lem{4.1}{five_of_noSingleton, five_nonmult}
+Let $E$ be a nonempty family of tiles such that no unit column and no unit row
+meets exactly one tile of $E$. Then $|E|\ge5$. Consequently, if $m\ge2$ divides
+both sides of a primitive dissection, $|\nm_m(S)|\ge5$.\upr
+
+\pf Let $i$ be the largest tile of $E$. Its first and last columns each meet
+another tile of $E$; these are different, since a tile meeting both columns
+would be at least as wide as $i$. Its first and last rows give two further
+partners. A row partner and a column partner cannot coincide, because a row and
+a column share at most one tile and that tile is $i$.\pmark
+
+\thm{4.2}{six_nonmult}
+If $m\ge2$ divides both sides of a primitive perfect squared rectangle, at least
+six sides are not multiples of $m$.\upr
+
+\pf Suppose $E=\nm_m(S)$ has exactly five tiles: the largest $i$, its column
+partners $a,b$ and row partners $c,d$ from Lemma~4.1. The first column of $i$
+meets only $i$ and $a$, so $a\equiv-i$; likewise $b\equiv c\equiv d\equiv-i$.
+The projections of $a$ and $b$ do not overlap, since a column through both would
+also meet $i$ and have sum $-i\not\equiv0$.
+
+If $2i\equiv0\pmod m$, every side in $E$ is $\pm i$ and hence $m$ divides twice
+every side, so $m\mid2$ and $m=2$. Five odd tiles on a board with both sides
+even contradict the area modulo four: odd squares are $1$ and even squares $0$
+modulo $4$ (\lean{area_mod_four}).
+
+Otherwise $2i\not\equiv0$. A column through $c$ lies outside the projection of
+$i$ and meets at most one of $a,b$; its sum is $-i$ times the number of tiles of
+$\{a,b,c,d\}$ it meets. Without $d$ that number is one or two, and neither
+$-i$ nor $-2i$ is $\equiv0$. So every column through $c$ meets $d$, and
+symmetrically. Hence $c$ and $d$ have the same horizontal projection and the
+same side, contradicting distinctness.\pmark
+
+\thm{4.3}{delete_five_of_dvd}
+Let $g$ be the gcd of $S$ and $p$ a prime with $pg\mid W$ and $pg\mid H$. Deleting
+at most five tiles leaves a gcd that is not a multiple of $pg$.\upr
+
+\pf Apply Theorem~2.3; $p$ divides both reduced sides; Theorem~4.2 gives six
+nonmultiples of $p$ in the quotient, and only five are deleted.\pmark
+
+On a square board with reduced side $n$, Theorem~4.3 covers every prime dividing
+$n$. For primes $p\nmid n$ a written proof of six nonmultiples exists
+(\texttt{notes/square-gcd.md}, case~2), which would give full five-deletion
+invariance on squares; its formalization is in progress and it is not claimed
+here as verified.
+
+\stitle{5}{Squares and the prime two}
+
+\thm{5.1}{eight_nonmult_two}
+A primitive perfect squared square has at least eight odd sides.\upr
+
+This restates the lower bound \lean{SquareParity.lowerBound} of \cite{6}, which
+gives nine on boards of odd side; the formal proof is reused unchanged. Briefly,
+signed strip sums show that every row and every column meets a number of odd
+tiles of the same parity as the board side, the largest odd tile forces five odd tiles on even
+boards, and the area modulo four then forces eight; on odd boards a count of
+triple rows and columns excludes five.
+
+\thm{5.2}{delete_seven_two}
+Deleting at most seven tiles from a perfect squared square never doubles the
+gcd: $2\gcd(S)\nmid\gcd(S\setminus D)$ whenever $|D|\le7$.\upr
+
+\pf Pass to the primitive quotient, which is again a square. If $2$ divided the
+gcd of $S'\setminus D'$, every odd side would lie in $D'$, so $|D'|\ge8$ by
+Theorem~5.1.\pmark
+
+\thm{5.3}{Witness.eight_deletions_change}
+In the perfect squared square of side $110$ and order $22$, deleting the eight odd
+tiles changes the gcd from $1$ to $2$.\upr
+
+So the number seven in Theorem~5.2 is sharp, and eight deletions can change
+the gcd of a perfect squared square. The computations of
+Section~\hyperref[evidence]{9} suggest that this doubling is the only way eight
+deletions can change it.
+
+\stitle{6}{The modulus three}
+
+\thm{6.1}{card_mod_three}
+For every perfect squared rectangle, $|\nm_3(S)|\equiv WH\pmod3$.\upr
+
+\pf A square is $0$ or $1$ modulo $3$ according as its side is or is not a
+multiple of $3$; sum over the tiles and use $\sum i^2=WH$.\pmark
+
+\thm{6.2}{five_nonmult_three, four_nonmult_three}
+A primitive perfect squared rectangle with $WH\equiv2\pmod3$ has at least five
+sides prime to $3$. A primitive perfect squared square of side $n$ with
+$3\nmid n$ has at least four such sides, and their number is $\equiv1\pmod3$.\upr
+
+\pf Combine Theorems~3.1 and~6.1.\pmark
+
+\thm{6.3}{Witness.witness_three}
+The $781\times680$ rectangle of order~15 with sides
+$389,392,291,193,162,135,126,98,95,90,81,72,63,36,9$ is primitive and has
+exactly five sides prime to~$3$.\upr
+
+Here $WH\equiv2\pmod3$, so the first bound of Theorem~6.2 is attained. The
+rectangle consists of the five squares $389,392,193,98,95$, a $291$-square and
+Moroń's rectangle scaled by nine.
+
+\stitle{7}{Rigidity}
+
+The computer-assisted argument of Section~\hyperref[evidence]{9} bounds the relevant
+primes by a determinant over a seam matrix, whose first step is that the sides
+are the only solution of the seam equations up to scale. The following theorem
+is a formal replacement for that step, stated on the integer grid and with no
+seam bookkeeping.
+
+\thm{7.1}{rigid, rigid_zero}
+Let $\xi,\eta\colon\N\to\Z$ and let $z_i=\xi(x_i+i)-\xi(x_i)=\eta(y_i+i)-\eta(y_i)$
+for every $i\in S$. Then $W z_i=(\xi(W)-\xi(0))\,i$ for every $i\in S$. In
+particular, if $z_j=0$ for one tile, then $z=0$.\upr
+
+\pf Put $\lambda=\xi(W)-\xi(0)$ and $\mu=\eta(H)-\eta(0)$, and apply the weighted
+identity of Lemma~2.1 to the increments of $\xi$ and $\eta$ and to constant
+weights. It gives $\sum z_i^2=\lambda\mu$, $\sum i\,z_i=\lambda H=W\mu$ and
+$\sum i^2=WH$. Hence
+\[
+\sum_{i\in S}(Wz_i-\lambda i)^2=W^2\lambda\mu-2W\lambda\cdot\lambda H+\lambda^2WH
+=W^2\lambda\mu-W\lambda\cdot W\mu=0 .
+\]
+For the second statement, $z_j=0$ forces $\lambda=0$.\pmark
+
+\stitle{8}{Conditional theorems}
+
+The definition \lean{EightNonmultiples} is the proposition: for every prime $p$
+and every primitive perfect squared square, at least eight sides are not
+multiples of $p$. It is a hypothesis of the next two theorems, not a proved
+statement. The case $p=2$ is Theorem~5.1.
+
+\cthm{8.1}{delete_seven_of}
+Assume \textup{\lean{EightNonmultiples}}. Then deleting at most seven tiles from a
+perfect squared square never changes the gcd of the sides.\upr
+
+\cthm{8.2}{nine_ten_of}
+Assume \textup{\lean{EightNonmultiples}}. A primitive perfect squared square of
+side $n$ has at least nine sides prime to $3$ if $3\mid n$, and at least ten
+otherwise.\upr
+
+\pf Theorem~8.1 follows from Theorem~2.3 exactly as Theorem~3.2. For
+Theorem~8.2, the count is at least eight and congruent to $n^2$, which is $0$ or
+$1$ modulo $3$ by Theorem~6.1.\pmark
+
+\stitle{9}{Computational evidence and conjectures}\label{evidence}
+
+\begingroup\setlength{\fboxsep}{6pt}\noindent\colorbox{amber}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+Nothing in this section is verified in Lean. The statements rest on exact
+Python computations (integer and finite-field arithmetic, no floating point) and
+on unformalized written arguments. Script names refer to the repository; each
+script needs only Python~3. \texttt{seven.py} and \texttt{rect.py} finish in seconds;
+the eight-tile runs of Section~9.2 take longer.}}\endgroup
+
+\subsection*{9.1\quad Seven deletions on squares}
+
+\claim{Computational claim 9.1.}In a primitive perfect squared square every
+prime fails to divide at least eight sides; that is, \lean{EightNonmultiples}
+holds. By Theorem~8.1, deleting at most seven tiles never changes the gcd.\upr
+
+The argument has two parts (\texttt{notes/seven.md}). First, if $k$ sides are
+nonmultiples of $p$, a $k\times k$ minor of the seam matrix of the dissection is
+nonsingular and divisible by $p$; total unimodularity of each direction and a
+Laplace expansion bound it by $\binom{k}{\lfloor k/2\rfloor}$, so only $p\le35$
+matter for $k\le7$. Theorem~7.1 formalizes the rank step but not this
+determinant bound. Second, \texttt{probes/seven.py} enumerates, for
+$k=2,\dots,7$ and every such prime, the order types of the projected intervals,
+solves for endpoint residues, matches the two axes, and refutes every survivor by
+Fourier--Motzkin elimination. The table lists the labelled configurations at
+each stage; $r$ is the normalized board residue. An independently written
+checker, \texttt{probes/seven-independent.py}, confirms the geometry stage.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$k$ & $r$ & one-axis records & pairs after matching & survive geometry\\
+\midrule
+2, 3 & either & 0 & 0 & 0\\
+4 & 0 / 1 & 1 / 6 & 2 / 4 & 0\\
+5 & 0 / 1 & 0 / 26 & 0 / 32 & 0\\
+6 & 0 / 1 & 52 / 104 & 20 / 0 & 0\\
+7 & 0 / 1 & 128 / 2616 & 16 / 342 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A kernel-checked version would need the determinant bound and a verified
+enumeration: soundness of the order-type abstraction, of each pruning rule, of
+the matching and of $416$ Farkas certificates.
+
+\subsection*{9.2\quad Eight deletions}
+
+\texttt{probes/seven8.py} runs the same tests with eight nonmultiples, where the
+determinant bound is $\binom84=70$. For every odd prime $p\le67$ and both board
+residues no configuration survives. For $p=2$ on even boards $2{,}242$ labelled
+configurations survive, as they must because of Figure~1.
+\texttt{probes/mod4.py} tries to lift each of them to residues modulo $4$ with
+all other sides divisible by $4$; none lifts, for reduced side $0$ or $2$ modulo
+$4$, while the same code at modulus $2$ recovers all $2{,}242$. The runs are
+\texttt{python3 probes/seven8.py 8 \textit{primes}}, with a comma-separated list of
+primes, and \texttt{python3 probes/mod4.py probes/seven8.py 4}.
+
+\claim{Conjecture 9.2.}If deleting eight tiles changes the gcd of a perfect
+squared square, the new gcd is exactly twice the old one, the deleted tiles are
+exactly the tiles of odd reduced side, and the reduced side is even.\upr
+
+The computation also gives at least nine nonmultiples of every odd prime, under
+the same unformalized assumptions. Whether nine or ten is attained for $p=3$
+(compare Theorem~8.2), and the true minima for $p\ge5$, are open.
+
+\subsection*{9.3\quad Rectangles}
+
+For rectangles, \texttt{probes/rect.py} adapts the enumeration to boards with
+two independent residues, and \texttt{notes/rect.md} explains it. Write $k(p)$
+for the least number of sides prime to $p$ over primitive perfect squared
+rectangles.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rccl@{}}
+\toprule
+$p$ & lower bound & witness & status of the lower bound\\
+\midrule
+2 & 3 & $259\times261$, order 13 & Lean (Theorem~3.1)\\
+3 & 5 & $781\times680$, order 15 & Lean when $WH\equiv2$; otherwise \texttt{rect.py}\\
+5 & 6 & $54117\times82078$, order 25 & \texttt{rect.py}\\
+7 & 7 & $33\times32$, order 9 & \texttt{rect.py}\\
+11 & 8 & $69\times61$, order 9 & \texttt{rect.py}\\
+$\ge13$ & 8 & --- & \texttt{rect.py}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All five witnesses are verified in Lean (namespace \lean{TileGcd.Witness}), so
+each listed lower bound, where proved, is sharp. The
+$33\times32$ rectangle is Moroń's; the $69\times61$ rectangle is the other
+perfect rectangle of order nine \cite{1,2}. \texttt{probes/rect\_check.py} rechecks
+the witnesses independently.
+
+\stitle{10}{Lean verification and reproduction}\label{lean}
+
+The formalization uses Lean~4.37.1 and Mathlib~4.37.1 \cite{11} with a pinned manifest; every
+file is a Lean module. \texttt{Challenge.lean} states the $22$ theorems of this
+paper with \texttt{sorry} and the three definitions they use (\lean{Rect},
+\lean{nonmult}, \lean{EightNonmultiples}); the module tree \texttt{TileGcd}
+proves them. The square-parity bound of \cite{6} is included as
+\texttt{SquareParity.lean}.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+\toprule
+\textsf{\textbf{Lean name (namespace \texttt{TileGcd})}} & \textsf{\textbf{Statement in this paper}}\\
+\midrule
+\lean{scale}, \lean{transfer} & Theorems 2.2, 2.3\\
+\lean{three_nonmult}, \lean{delete_two} & Theorems 3.1, 3.2\\
+\lean{six_nonmult}, \lean{delete_five_of_dvd} & Theorems 4.2, 4.3\\
+\lean{eight_nonmult_two}, \lean{delete_seven_two} & Theorems 5.1, 5.2\\
+\lean{card_mod_three}, \lean{five_nonmult_three}, \lean{four_nonmult_three} & Theorems 6.1, 6.2\\
+\lean{rigid}, \lean{rigid_zero} & Theorem 7.1\\
+\lean{delete_seven_of}, \lean{nine_ten_of} & Theorems 8.1, 8.2 (conditional)\\
+\lean{Witness.sharp_two}, \lean{three_deletions_change}, \lean{eight_deletions_change} & Theorems 3.3, 5.3\\
+\lean{Witness.witness_three}, \lean{witness_five}, \lean{witness_seven}, \lean{witness_eleven} & Theorem 6.3, Section 9.3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every listed theorem depends only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry}
+outside the challenge file, no custom axiom and no \texttt{native\_decide}. The
+witnesses are checked by kernel evaluation of containment, pairwise separation
+and area. Comparator confirmed that the proofs match the statements in
+\texttt{Challenge.lean}, with the Lean kernel and the independent kernels
+con-ron and NanoDa. To reproduce:
+
+{\small
+\begin{verbatim}
+git clone https://github.com/Sinity/tile-gcd && cd tile-gcd
+lake exe cache get && lake build      # prints the axiom report
+lake comparator --config comparator.json   # Challenge vs proof
+python3 probes/seven.py && python3 probes/rect.py
+\end{verbatim}
+}
+
+What is formalized is the grid model of Section~2. The passage from a
+dissection with real coordinates to integer coordinates is the standard scaling
+argument and is not formalized. The determinant bound and enumeration of
+Section~\hyperref[evidence]{9}, and the written arguments in \texttt{notes/}, are not
+formalized.
+
+\subsection*{Provenance}
+
+Sinity directed the project. The mathematics, the Lean formalization, the
+computations and this text were produced by AI systems: OpenAI Codex (GPT-6.3
+Astra) and Anthropic Claude (Fable~5.2 and Opus~5.5), working as coordinated
+agents. Correctness of the theorems of Sections~2--8 rests on the Lean
+verification; no human mathematical review has taken place. Code is released
+under Apache-2.0 and this paper under CC~BY~4.0.
+
+\subsection*{References}
+{\small
+\entry{1}{S.~E.~Anderson, \href{https://www.squaring.net/sq/ss/s-pss.html}{Element parity counts in perfect squared squares}, and the catalogues at \href{https://www.squaring.net}{squaring.net}.}
+\entry{2}{R.~L.~Brooks, C.~A.~B.~Smith, A.~H.~Stone and W.~T.~Tutte, \href{https://doi.org/10.1215/S0012-7094-40-00718-9}{The dissection of rectangles into squares}, \emph{Duke Math.\ J.} \textbf{7} (1940), 312--340.}
+\entry{3}{C.~J.~Bouwkamp, \href{https://dwc.knaw.nl/DL/publications/PU00018294.pdf}{On the dissection of rectangles into squares, II}, \emph{Proc.\ Kon.\ Ned.\ Akad.\ Wetensch.} \textbf{50} (1947), 58--71.}
+\entry{4}{A.~J.~W.~Duijvestijn, \href{https://doi.org/10.1016/0095-8956(78)90041-2}{Simple perfect squared square of lowest order}, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{25} (1978), 240--243.}
+\entry{5}{C.~J.~Bouwkamp and A.~J.~W.~Duijvestijn, \emph{Catalogue of simple perfect squared squares of orders 21 through 25}, Eindhoven University of Technology, EUT Report 92-WSK-03, 1992.}
+\entry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{Odd tiles in a perfect squared square}, Hexagon 2612.05367, 2026. Lean source: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
+\entry{7}{E.~W.~Weisstein, \href{https://mathworld.wolfram.com/PerfectSquareDissection.html}{Perfect square dissection}, MathWorld.}
+\entry{8}{B.~L.~Moss, \href{https://www.squaring.net/history_theory/Z_SRBook.pdf}{\emph{Squared rectangles}}, §D4.1, manuscript at squaring.net.}
+\entry{9}{F.~V.~Henle and J.~M.~Henle, \href{https://doi.org/10.1080/00029890.2008.11920491}{Squaring the plane}, \emph{Amer.\ Math.\ Monthly} \textbf{115} (2008), 3--12; and Squaring and not squaring one or more planes, \emph{Online J.\ Anal.\ Comb.} \textbf{10} (2015).}
+\entry{10}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{Tiling rectangles and the plane using squares of integral sides}, \emph{Mathematics} \textbf{12} (2024), 1027.}
+\entry{11}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, CADE~28 (2021).}
+}
+
+\label{lastpage}
+\end{document}

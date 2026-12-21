@@ -1,0 +1,18 @@
+Tile gcd under deletion
+Author: Sinity
+
+Code (Lean sources, probes/, paper/figures.py) is licensed under the Apache
+License, Version 2.0. See LICENSE.
+
+The paper (paper/tile-gcd.tex, paper/tile-gcd.pdf), the figure
+paper/witnesses.svg and the working notes in notes/ are licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/.
+
+SquareParity.lean is taken unchanged, apart from exposing its definitions,
+from Sinity/odd-tiles (https://github.com/Sinity/odd-tiles).
+
+The witness dissections are published ones: C. J. Bouwkamp's 259 x 261
+rectangle (1947), Moron's 33 x 32 rectangle, the order-nine 69 x 61 and
+order-ten 57 x 55 rectangles from the squaring.net catalogues, and the
+order-22 perfect squared square of side 110.

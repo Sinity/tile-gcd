@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "TileGcd",
+  "theorem_names": [
+    "TileGcd.scale",
+    "TileGcd.transfer",
+    "TileGcd.three_nonmult",
+    "TileGcd.delete_two",
+    "TileGcd.six_nonmult",
+    "TileGcd.delete_five_of_dvd",
+    "TileGcd.card_mod_three",
+    "TileGcd.five_nonmult_three",
+    "TileGcd.rigid",
+    "TileGcd.rigid_zero",
+    "TileGcd.eight_nonmult_two",
+    "TileGcd.delete_seven_two",
+    "TileGcd.four_nonmult_three",
+    "TileGcd.delete_seven_of",
+    "TileGcd.nine_ten_of",
+    "TileGcd.Witness.sharp_two",
+    "TileGcd.Witness.three_deletions_change",
+    "TileGcd.Witness.eight_deletions_change",
+    "TileGcd.Witness.witness_three",
+    "TileGcd.Witness.witness_five",
+    "TileGcd.Witness.witness_seven",
+    "TileGcd.Witness.witness_eleven"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

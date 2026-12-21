@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "The tile gcd of perfect squared rectangles under deletion"
+  description: >-
+    A perfect squared rectangle is a rectangle dissected into at least two
+    squares of distinct integer sides. The formalization asks how many tiles
+    must be deleted before the gcd of the remaining sides can change. In a
+    primitive dissection every modulus m >= 2 fails to divide at least three
+    sides, so deleting two tiles never changes the gcd; Bouwkamp's 259 x 261
+    rectangle shows both bounds are sharp. If m divides both board sides, at
+    least six sides are not multiples of m, so five deletions cannot multiply
+    the gcd by a prime dividing both reduced sides. On square boards, deleting
+    at most seven tiles never doubles the gcd, and the perfect square of side
+    110 shows eight deletions can. The number of sides prime to 3 is congruent
+    to the area modulo 3, and virtual sides that are potential differences on
+    both axes are proportional to the true sides. Seven-deletion invariance on
+    squares is proved conditionally on the explicitly named, unproved
+    hypothesis EightNonmultiples.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "math.MG"]
+  msc2020: ["52C20", "05B45", "11A05", "68V15"]
+sources:
+  - title: "The dissection of rectangles into squares"
+    authors: ["R. L. Brooks", "C. A. B. Smith", "A. H. Stone", "W. T. Tutte"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1215/S0012-7094-40-00718-9"
+    note: "Classical theory; the 69 x 61 rectangle of order nine."
+  - title: "On the dissection of rectangles into squares, II"
+    authors: ["C. J. Bouwkamp"]
+    type: paper
+    relationship: background
+    id: "https://dwc.knaw.nl/DL/publications/PU00018294.pdf"
+    note: "Source of the 259 x 261 rectangle with three odd tiles, used as a witness."
+  - title: "Element parity counts in perfect squared squares, and the squaring.net catalogues"
+    authors: ["Stuart E. Anderson"]
+    type: other
+    relationship: background
+    id: "https://www.squaring.net/sq/ss/s-pss.html"
+    note: "Parity observations and the catalogued rectangles and squares used as witnesses."
+  - title: "Odd tiles in a perfect squared square"
+    authors: ["Sinity"]
+    type: paper
+    relationship: background
+    id: "https://hexagonmath.org/2612.05367"
+    note: "The eight-and-nine odd tile bound; its Lean proof is reused as SquareParity.lean."
+status:
+  scope: >-
+    The unconditional theorems and witnesses listed in comparator.json, in the
+    integer grid model of Challenge.lean. delete_seven_of and nine_ten_of are
+    conditional on the hypothesis EightNonmultiples, which is not proved. The
+    passage from real to integer coordinates is not formalized. The
+    computational claims of Section 9 of the paper (seven-deletion invariance,
+    eight-deletion doubling, rectangle minima) and the written five-deletion
+    argument for primes not dividing the side are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the arguments, checked prior work, wrote
+        the Lean proofs, the exact Python computations and the paper. Lean,
+        Mathlib, Comparator, con-ron and NanoDa checked the proofs.
+      prompting_notes: "Investigate which deletions of tiles preserve the gcd of a perfect squared square, with Lean verification."
+  spend_usd: "Subscription usage, cost not separately measured."
+  notes: >-
+    Sinity directed the project. AI agents developed the mathematics, the Lean
+    proofs and the exposition.
+fidelity:
+  divergences: >-
+    Square boards are stated as Rect n n; the grid model indexes tiles by their
+    distinct integer sides. The paper's proofs are informal summaries of the
+    Lean proofs.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex agents", "Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "TileGcd"
+  statements:
+    - source: "paper, Theorem 2.2"
+      lean: "TileGcd.scale"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 2.3"
+      lean: "TileGcd.transfer"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 3.1"
+      lean: "TileGcd.three_nonmult"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 3.2"
+      lean: "TileGcd.delete_two"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 4.2"
+      lean: "TileGcd.six_nonmult"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 4.3"
+      lean: "TileGcd.delete_five_of_dvd"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 6.1"
+      lean: "TileGcd.card_mod_three"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 6.2"
+      lean: "TileGcd.five_nonmult_three"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.1"
+      lean: "TileGcd.rigid"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.1"
+      lean: "TileGcd.rigid_zero"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 5.1"
+      lean: "TileGcd.eight_nonmult_two"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 5.2"
+      lean: "TileGcd.delete_seven_two"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 6.2"
+      lean: "TileGcd.four_nonmult_three"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Conditional theorem 8.1"
+      lean: "TileGcd.delete_seven_of"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Conditional theorem 8.2"
+      lean: "TileGcd.nine_ten_of"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 3.3"
+      lean: "TileGcd.Witness.sharp_two"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 3.3"
+      lean: "TileGcd.Witness.three_deletions_change"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 5.3"
+      lean: "TileGcd.Witness.eight_deletions_change"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 6.3"
+      lean: "TileGcd.Witness.witness_three"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Section 9.3 table"
+      lean: "TileGcd.Witness.witness_five"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Section 9.3 table"
+      lean: "TileGcd.Witness.witness_seven"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Section 9.3 table"
+      lean: "TileGcd.Witness.witness_eleven"
+      module: "TileGcd"
+      status: proved
+acknowledgements: "C. J. Bouwkamp, A. J. W. Duijvestijn, Stuart E. Anderson and the squaring.net catalogues, J. DeVincentis, and the Lean and Mathlib communities."
