@@ -6,6 +6,7 @@ public import TileGcd.Rigid
 public import TileGcd.Six
 public import TileGcd.Deletion
 public import TileGcd.Mod3
+public import TileGcd.Five
 public import TileGcd.Witness
 
 @[expose] public section
@@ -34,3 +35,11 @@ public import TileGcd.Witness
 #print axioms TileGcd.Witness.witness_eleven
 #print axioms TileGcd.Witness.three_deletions_change
 #print axioms TileGcd.Witness.eight_deletions_change
+#print axioms TileGcd.delete_five
+#print axioms TileGcd.six_nonmult_sq
+#print axioms TileGcd.six_nonmult_sq_modulus
+#print axioms TileGcd.six_nonmult_coprime
+#print axioms TileGcd.seven_nonmult_three
+#print axioms TileGcd.six_nonmult_of_residue
+#print axioms TileGcd.six_nonmult_rect
+#print axioms TileGcd.areaMod

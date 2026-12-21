@@ -4,6 +4,8 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.GCDMonoid.Nat
 public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -27,6 +29,9 @@ The question is how far the greatest common divisor of the tile sides,
 * if `m` divides both reduced board sides, at least six sides are not
   multiples of `m`; consequently deleting five tiles cannot multiply the gcd by
   a prime dividing both reduced board sides;
+* on a square board, deleting at most five tiles never changes the gcd, because
+  every prime fails to divide at least six sides of a primitive perfect squared
+  square;
 * on a square board, deleting at most seven tiles never doubles the gcd, and
   the perfect square of side 110 shows that eight deletions can;
 * the number of sides prime to three is the area modulo three;
@@ -113,6 +118,25 @@ theorem five_nonmult_three (h : Rect W H S x y) (hg : S.gcd id = 1)
     (hWH : W * H % 3 = 2) : 5 ≤ (nonmult 3 S).card := by
   sorry
 
+/-- Modulo `m`, the squared sides of the nonmultiples of `m` sum to the area. -/
+theorem areaMod (h : Rect W H S x y) (m : ℕ) :
+    ∑ i ∈ nonmult m S, (i : ZMod m) ^ 2 = (W : ZMod m) * (H : ZMod m) := by
+  sorry
+
+/-- Let `p` be an odd prime and let the board sides be congruent and nonzero
+modulo `p`. If some side not divisible by `p` is not congruent to the board
+side `H`, at least six sides are not multiples of `p`. -/
+theorem six_nonmult_of_residue {p : ℕ} [Fact p.Prime] (h : Rect W H S x y) (hp2 : p ≠ 2)
+    (hWH : (W : ZMod p) = (H : ZMod p)) (hH0 : (H : ZMod p) ≠ 0)
+    (hN : ∃ i ∈ nonmult p S, (i : ZMod p) ≠ (H : ZMod p)) : 6 ≤ (nonmult p S).card := by
+  sorry
+
+/-- A primitive perfect squared rectangle whose sides are congruent modulo a
+prime `p ≥ 5` has at least six sides not divisible by `p`. -/
+theorem six_nonmult_rect {p : ℕ} (h : Rect W H S x y) (hg : S.gcd id = 1) (pp : p.Prime)
+    (hp5 : 5 ≤ p) (hWH : W % p = H % p) : 6 ≤ (nonmult p S).card := by
+  sorry
+
 /-- Rigidity. Let every tile carry a virtual side `z i` that is a difference of
 a potential `ξ` across its horizontal extent and of a potential `η` across its
 vertical extent. Then `z` is proportional to the true sides. -/
@@ -146,6 +170,35 @@ theorem delete_seven_two {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D
 four sides not divisible by three, and their number is `1 mod 3`. -/
 theorem four_nonmult_three {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1)
     (hn : ¬ 3 ∣ n) : 4 ≤ (nonmult 3 S).card ∧ (nonmult 3 S).card % 3 = 1 := by
+  sorry
+
+/-- In a primitive perfect squared square, every prime fails to divide at
+least six sides. -/
+theorem six_nonmult_sq {n p : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) (pp : p.Prime) :
+    6 ≤ (nonmult p S).card := by
+  sorry
+
+/-- The same bound for every modulus `m ≥ 2`, prime or not. -/
+theorem six_nonmult_sq_modulus {n m : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1)
+    (hm : 2 ≤ m) : 6 ≤ (nonmult m S).card := by
+  sorry
+
+/-- On a square board of side `n`, an odd prime `p` not dividing `n` fails to
+divide at least six sides. Primitivity is not needed. -/
+theorem six_nonmult_coprime {n p : ℕ} (h : Rect n n S x y) (pp : p.Prime) (hp2 : p ≠ 2)
+    (hn : ¬ p ∣ n) : 6 ≤ (nonmult p S).card := by
+  sorry
+
+/-- **Five-deletion invariance.** Deleting at most five tiles from a perfect
+squared square never changes the gcd of the sides. -/
+theorem delete_five {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D.card ≤ 5) :
+    (S \ D).gcd id = S.gcd id := by
+  sorry
+
+/-- A primitive perfect squared square whose side is prime to three has at least
+seven sides not divisible by three. -/
+theorem seven_nonmult_three {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1)
+    (hn : ¬ 3 ∣ n) : 7 ≤ (nonmult 3 S).card := by
   sorry
 
 /-! ## Conditional theorems -/

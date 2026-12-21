@@ -5,16 +5,17 @@ project:
   description: >-
     A perfect squared rectangle is a rectangle dissected into at least two
     squares of distinct integer sides. The formalization asks how many tiles
-    must be deleted before the gcd of the remaining sides can change. In a
-    primitive dissection every modulus m >= 2 fails to divide at least three
-    sides, so deleting two tiles never changes the gcd; Bouwkamp's 259 x 261
-    rectangle shows both bounds are sharp. If m divides both board sides, at
-    least six sides are not multiples of m, so five deletions cannot multiply
-    the gcd by a prime dividing both reduced sides. On square boards, deleting
-    at most seven tiles never doubles the gcd, and the perfect square of side
-    110 shows eight deletions can. The number of sides prime to 3 is congruent
-    to the area modulo 3, and virtual sides that are potential differences on
-    both axes are proportional to the true sides. Seven-deletion invariance on
+    must be deleted before the gcd of the remaining sides can change. Deleting
+    at most five tiles from a perfect squared square never changes it, because
+    every modulus m >= 2 fails to divide at least six sides of a primitive
+    perfect squared square; the perfect square of side 110 shows that eight
+    deletions can change it, and seven deletions never double it. On every
+    rectangle, deleting two tiles never changes the gcd, since every modulus
+    fails to divide at least three sides of a primitive dissection; Bouwkamp's
+    259 x 261 rectangle shows this is sharp. If m divides both reduced board
+    sides, at least six sides are not multiples of m, and the same holds for
+    primes p >= 5 when the sides are congruent modulo p. The number of sides
+    prime to 3 is congruent to the area modulo 3. Seven-deletion invariance on
     squares is proved conditionally on the explicitly named, unproved
     hypothesis EightNonmultiples.
   authors: ["Sinity"]
@@ -54,9 +55,9 @@ status:
     integer grid model of Challenge.lean. delete_seven_of and nine_ten_of are
     conditional on the hypothesis EightNonmultiples, which is not proved. The
     passage from real to integer coordinates is not formalized. The
-    computational claims of Section 9 of the paper (seven-deletion invariance,
-    eight-deletion doubling, rectangle minima) and the written five-deletion
-    argument for primes not dividing the side are not formalized.
+    computational claims of Section 10 of the paper (seven-deletion invariance,
+    eight-deletion doubling, rectangle minima beyond the verified cases) are
+    not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -118,11 +119,11 @@ alignment:
       lean: "TileGcd.five_nonmult_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.1"
+    - source: "paper, Theorem 8.1"
       lean: "TileGcd.rigid"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.1"
+    - source: "paper, Theorem 8.1"
       lean: "TileGcd.rigid_zero"
       module: "TileGcd"
       status: proved
@@ -138,11 +139,11 @@ alignment:
       lean: "TileGcd.four_nonmult_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Conditional theorem 8.1"
+    - source: "paper, Conditional theorem 9.1"
       lean: "TileGcd.delete_seven_of"
       module: "TileGcd"
       status: proved
-    - source: "paper, Conditional theorem 8.2"
+    - source: "paper, Conditional theorem 9.2"
       lean: "TileGcd.nine_ten_of"
       module: "TileGcd"
       status: proved
@@ -162,16 +163,48 @@ alignment:
       lean: "TileGcd.Witness.witness_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 9.3 table"
+    - source: "paper, Section 10.3 table"
       lean: "TileGcd.Witness.witness_five"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 9.3 table"
+    - source: "paper, Section 10.3 table"
       lean: "TileGcd.Witness.witness_seven"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 9.3 table"
+    - source: "paper, Section 10.3 table"
       lean: "TileGcd.Witness.witness_eleven"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Lemma 7.1"
+      lean: "TileGcd.areaMod"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.4"
+      lean: "TileGcd.six_nonmult_of_residue"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.4"
+      lean: "TileGcd.six_nonmult_rect"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "TileGcd.six_nonmult_sq"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "TileGcd.six_nonmult_sq_modulus"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "TileGcd.six_nonmult_coprime"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "TileGcd.delete_five"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.3"
+      lean: "TileGcd.seven_nonmult_three"
       module: "TileGcd"
       status: proved
 acknowledgements: "C. J. Bouwkamp, A. J. W. Duijvestijn, Stuart E. Anderson and the squaring.net catalogues, J. DeVincentis, and the Lean and Mathlib communities."

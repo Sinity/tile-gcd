@@ -58,7 +58,7 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
 \fancypagestyle{opening}{
   \fancyhead[L]{\color{jade}\smallcapline{TILINGS}}
-  \fancyhead[R]{\masthead{21 December 2026}}
+  \fancyhead[R]{\masthead{Version 2\enspace\textcolor{thinrule}{/}\enspace 21 December 2026}}
 }
 
 \makeatletter
@@ -106,21 +106,20 @@
 {\small
 \lead{Abstract.}
 A perfect squared rectangle is a rectangle dissected into at least two squares
-of distinct integer sides. Let $g$ be the gcd of the sides. We ask how
-many tiles must be deleted before the gcd of the remaining sides can change.
-On every rectangle, deleting at most two tiles never changes $g$: in a
-primitive dissection every modulus $m\ge2$ fails to divide at least three sides,
-and Bouwkamp's $259\times261$ rectangle shows both statements are sharp. If $m$
-divides both reduced board sides, at least six sides are not multiples of $m$.
-On a square board, deleting at most seven tiles never doubles $g$, and the
-perfect square of side $110$ shows that eight deletions can change it. The
-number of sides prime to $3$ is congruent to the area modulo $3$, and virtual
-sides that are potential differences along both axes are proportional to the
-true sides. All of these statements and the witnesses are verified in Lean~4
-with Mathlib. Seven-deletion invariance on squares is proved conditionally on
-one named hypothesis, that every prime fails to divide at least eight sides of
-a primitive perfect squared square. Supporting computations are reported
-separately and are not formally verified.\par}
+of distinct integer sides. We ask how many tiles must be deleted before the gcd
+of the remaining sides can change. Deleting at most five tiles from a perfect
+squared square never changes it: every prime, indeed every modulus $m\ge2$,
+fails to divide at least six sides of a primitive perfect squared square. The
+perfect square of side $110$ shows that eight deletions can change the gcd;
+deleting seven never doubles it. On every rectangle, deleting at most two tiles
+never changes the gcd, and Bouwkamp's $259\times261$ rectangle shows this is
+sharp. If $m$ divides both reduced board sides of a rectangle, at least six
+sides are not multiples of $m$, and the same holds for primes $p\ge5$ when the
+two sides are congruent modulo $p$. All of these statements and the witnesses
+are verified in Lean~4 with Mathlib. Seven-deletion invariance on squares is
+proved conditionally on one named hypothesis, that every prime fails to divide
+at least eight sides of a primitive perfect squared square; supporting
+computations are reported separately and are not formally verified.\par}
 
 \vspace{4pt}
 {\small\color{muted}\textbf{MSC 2020:} 52C20 (primary); 05B45, 11A05, 68V15.\quad
@@ -157,7 +156,7 @@ Write $S$ for the set of tile sides of a dissection of a $W\times H$ board and
 \nm_m(S)=\{\,i\in S: m\nmid i\,\}
 \]
 for the sides that are not multiples of $m$. All theorems below are verified in
-Lean (Section~\hyperref[lean]{10}); their Lean names are given in parentheses.
+Lean (Section~\hyperref[lean]{11}); their Lean names are given in parentheses.
 
 \begin{center}
 \small
@@ -170,7 +169,10 @@ $|\nm_m(S)|\ge3$ for every $m\ge2$ (primitive) & rectangles & Bouwkamp $259\time
 deleting $\le2$ tiles keeps the gcd & rectangles & three deletions can change it\\
 $|\nm_m(S)|\ge6$ if $m\mid W$ and $m\mid H$ (primitive) & rectangles & ---\\
 $\le5$ deletions never multiply the gcd by a prime dividing both reduced sides & rectangles & ---\\
-deleting $\le7$ tiles never doubles the gcd & squares & side $110$: eight deletions double it\\
+$|\nm_m(S)|\ge6$ for every $m\ge2$ (primitive) & squares & ---\\
+\textbf{deleting $\le5$ tiles keeps the gcd} & squares & side $110$: eight deletions change it\\
+deleting $\le7$ tiles never doubles the gcd & squares & side $110$\\
+$|\nm_p(S)|\ge6$ if $p\ge5$ prime, $W\equiv H\pmod p$ & rectangles & ---\\
 $|\nm_3(S)|\equiv WH \pmod 3$ & rectangles & $781\times680$ has $5$ when $WH\equiv2$\\
 virtual sides compatible on both axes are proportional to $S$ & rectangles & ---\\
 \midrule
@@ -179,15 +181,16 @@ $\le7$ deletions keep the gcd, \emph{if} \textsf{EightNonmultiples} & squares & 
 \end{tabular}
 \end{center}
 
-Taken together, the unconditional results say: on a square board, deleting up to
-seven tiles can change the gcd only by an odd factor; deleting up to five tiles
-can change it only by a product of odd primes that do not divide the reduced
-board side; and deleting up to two tiles never changes the gcd of any perfect
-squared rectangle.
+The headline is the bold row: \emph{deleting at most five tiles never changes
+the gcd of a perfect squared square} (Theorem~7.2). Deleting up to seven tiles
+can change it only by an odd factor, and eight deletions can change it
+(Figure~1). Whether six or seven deletions can change the gcd is open in Lean;
+Section~\hyperref[evidence]{10} gives computational evidence that they cannot.
+For rectangles two deletions are the exact limit.
 
 The last row is conditional. Its hypothesis, called \lean{EightNonmultiples} in
 the formalization, states that every prime fails to divide at least eight sides
-of every primitive perfect squared square. Only $p=2$ is proved. Section~\hyperref[evidence]{9}
+of every primitive perfect squared square. Only $p=2$ is proved. Section~\hyperref[evidence]{10}
 reports a computer-assisted argument for the remaining primes, which has not been
 formalized, together with further computations and conjectures. Those results
 are labelled as evidence throughout.
@@ -424,10 +427,7 @@ at most five tiles leaves a gcd that is not a multiple of $pg$.\upr
 nonmultiples of $p$ in the quotient, and only five are deleted.\pmark
 
 On a square board with reduced side $n$, Theorem~4.3 covers every prime dividing
-$n$. For primes $p\nmid n$ a written proof of six nonmultiples exists
-(\texttt{notes/square-gcd.md}, case~2), which would give full five-deletion
-invariance on squares; its formalization is in progress and it is not claimed
-here as verified.
+$n$. Section~7 removes this restriction.
 
 \stitle{5}{Squares and the prime two}
 
@@ -455,7 +455,7 @@ tiles changes the gcd from $1$ to $2$.\upr
 
 So the number seven in Theorem~5.2 is sharp, and eight deletions can change
 the gcd of a perfect squared square. The computations of
-Section~\hyperref[evidence]{9} suggest that this doubling is the only way eight
+Section~\hyperref[evidence]{10} suggest that this doubling is the only way eight
 deletions can change it.
 
 \stitle{6}{The modulus three}
@@ -482,15 +482,97 @@ Here $WH\equiv2\pmod3$, so the first bound of Theorem~6.2 is attained. The
 rectangle consists of the five squares $389,392,193,98,95$, a $291$-square and
 Moroń's rectangle scaled by nine.
 
-\stitle{7}{Rigidity}
+\stitle{7}{Five deletions on a square board}
 
-The computer-assisted argument of Section~\hyperref[evidence]{9} bounds the relevant
-primes by a determinant over a seam matrix, whose first step is that the sides
-are the only solution of the seam equations up to scale. The following theorem
+On a square board of reduced side $n$, Theorem~4.2 handles primes dividing $n$
+and Theorem~5.1 handles $p=2$. The remaining case is an odd prime $p\nmid n$.
+Write $r\not\equiv0$ for the residue of $n$. Besides the section sums, the proof
+uses one further identity.
+
+\lem{7.1}{areaMod}
+For every perfect squared rectangle and every $m$,
+$\sum_{i\in\nm_m(S)} i^2\equiv WH\pmod m$.\upr
+
+\pf Multiples of $m$ have squares $\equiv0$; sum $i^2$ over all tiles.\pmark
+
+\thm{7.2}{delete_five, six_nonmult_sq}
+On a square board of side $n$, an odd prime $p\nmid n$ fails to divide at least
+six sides, without any primitivity assumption. Consequently every prime, and
+every modulus $m\ge2$, fails to divide at least six sides of a primitive perfect
+squared square, and deleting at most five tiles from a perfect squared square
+never changes the gcd of the sides.\upr
+
+\pf Suppose $E=\nm_p(S)$ has at most five tiles. Every unit column and row meets
+tiles of $E$ with total residue $r$, and the squared residues sum to $r^2$
+(Lemma~7.1).
+
+\emph{All residues equal $r$.} Then a section meets $j$ tiles with $jr\equiv r$,
+so $j\in\{1,4\}$ for $|E|\le5$ (and $p$ odd). A column meeting four tiles leaves at
+most two for every row, so some axis has only singleton sections; comparing the
+total side of $E$ with the incidence counts on the two axes makes the other axis
+singleton too. The tile that starts where the first one ends is then alone on a
+row, so its left coordinate is $\equiv0$, but that coordinate is the side of the
+first tile, which is $\equiv r\not\equiv0$.
+
+\emph{Some residue differs from $r$.} Let $C$ be the longest such tile. It is
+never alone on a section. A partner of residue $r$ forces a third tile on the
+same section, and every other partner is shorter than $C$; so $C$ has two
+partners on each axis and $|E|=5$. On each axis the two partners either both
+cover the projection of $C$, and then have residue $r$ while $C\equiv-r$, or
+split it, and then both have residue $r-C$. The squared-residue identity
+excludes every combination: cover/cover gives $4r^2\equiv0$; cover/split gives
+residues $r,r,2r,2r,-r$, so $10r^2\equiv0$ and $p=5$, after which the two
+splitting partners meet the same sections on the other axis and have equal
+sides; split/split forces either five equal residues $s$ with $r\equiv2s$ and
+$s^2\equiv0$, or two partners with identical projections. Distinct sides and
+$r\not\equiv0$ give a contradiction in every case.
+
+The first statement is \lean{six_nonmult_coprime}. For the corollaries
+(\lean{six_nonmult_sq}, \lean{six_nonmult_sq_modulus}, \lean{delete_five}),
+$p=2$ is Theorem~5.1 and $p\mid n$ is Theorem~4.2. A modulus
+$m$ inherits the bound from its least prime factor. Deletion follows from
+Theorem~2.3 as in Theorem~3.2.\pmark
+
+This replaces the longer case analysis of the working note
+\texttt{notes/square-gcd.md}; the Lean proof follows the argument above.
+
+\thm{7.3}{seven_nonmult_three}
+A primitive perfect squared square whose side is prime to $3$ has at least seven
+sides not divisible by $3$.\upr
+
+\pf The count is at least six and, by Theorem~6.2, congruent to $1$ modulo $3$.\pmark
+
+\thm{7.4}{six_nonmult_of_residue, six_nonmult_rect}
+Let $p\ge5$ be prime and let a primitive perfect squared rectangle have
+$W\equiv H\pmod p$. Then at least six sides are not multiples of $p$.\upr
+
+\pf If $p\mid H$ this is Theorem~4.2. Otherwise, if some nonmultiple is not
+congruent to $H$, the second half of the proof of Theorem~7.2 applies verbatim
+(\lean{six_nonmult_of_residue}). If all $k$ nonmultiples are $\equiv H$,
+Lemma~7.1 gives $kH^2\equiv H^2$, so $k\equiv1\pmod p$; with $k\ge3$ this means
+$k\ge p+1\ge6$.\pmark
+
+\subsection*{How sharp is five?}
+
+The perfect square of side $110$ (Theorem~5.3) shows that eight deletions can
+change the gcd, so the true threshold for squares lies between five and seven.
+For six and seven deletions the following is verified: seven deletions never
+double the gcd (Theorem~5.2); six deletions cannot leave all sides divisible by
+$3$ when the reduced side is prime to $3$ (Theorem~7.3). Seven deletions would follow from the hypothesis
+\lean{EightNonmultiples} (Theorem~9.1), for which Section~\hyperref[evidence]{10}
+gives computer-assisted evidence. Neither six- nor seven-deletion invariance is
+proved here.
+
+\stitle{8}{Rigidity}
+
+The first version of the computer-assisted argument of
+Section~\hyperref[evidence]{10} bounded the relevant primes by a determinant over
+a seam matrix, whose first step is that the sides are the only solution of the
+seam equations up to scale. The following theorem
 is a formal replacement for that step, stated on the integer grid and with no
 seam bookkeeping.
 
-\thm{7.1}{rigid, rigid_zero}
+\thm{8.1}{rigid, rigid_zero}
 Let $\xi,\eta\colon\N\to\Z$ and let $z_i=\xi(x_i+i)-\xi(x_i)=\eta(y_i+i)-\eta(y_i)$
 for every $i\in S$. Then $W z_i=(\xi(W)-\xi(0))\,i$ for every $i\in S$. In
 particular, if $z_j=0$ for one tile, then $z=0$.\upr
@@ -505,47 +587,53 @@ $\sum i^2=WH$. Hence
 \]
 For the second statement, $z_j=0$ forces $\lambda=0$.\pmark
 
-\stitle{8}{Conditional theorems}
+\stitle{9}{Conditional theorems}
 
 The definition \lean{EightNonmultiples} is the proposition: for every prime $p$
 and every primitive perfect squared square, at least eight sides are not
 multiples of $p$. It is a hypothesis of the next two theorems, not a proved
 statement. The case $p=2$ is Theorem~5.1.
 
-\cthm{8.1}{delete_seven_of}
+\cthm{9.1}{delete_seven_of}
 Assume \textup{\lean{EightNonmultiples}}. Then deleting at most seven tiles from a
 perfect squared square never changes the gcd of the sides.\upr
 
-\cthm{8.2}{nine_ten_of}
+\cthm{9.2}{nine_ten_of}
 Assume \textup{\lean{EightNonmultiples}}. A primitive perfect squared square of
 side $n$ has at least nine sides prime to $3$ if $3\mid n$, and at least ten
 otherwise.\upr
 
-\pf Theorem~8.1 follows from Theorem~2.3 exactly as Theorem~3.2. For
-Theorem~8.2, the count is at least eight and congruent to $n^2$, which is $0$ or
+\pf Theorem~9.1 follows from Theorem~2.3 exactly as Theorem~3.2. For
+Theorem~9.2, the count is at least eight and congruent to $n^2$, which is $0$ or
 $1$ modulo $3$ by Theorem~6.1.\pmark
 
-\stitle{9}{Computational evidence and conjectures}\label{evidence}
+\stitle{10}{Computational evidence and conjectures}\label{evidence}
 
 \begingroup\setlength{\fboxsep}{6pt}\noindent\colorbox{amber}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
 Nothing in this section is verified in Lean. The statements rest on exact
 Python computations (integer and finite-field arithmetic, no floating point) and
 on unformalized written arguments. Script names refer to the repository; each
 script needs only Python~3. \texttt{seven.py} and \texttt{rect.py} finish in seconds;
-the eight-tile runs of Section~9.2 take longer.}}\endgroup
+the eight-tile runs of Section~10.2 take longer.}}\endgroup
 
-\subsection*{9.1\quad Seven deletions on squares}
+\subsection*{10.1\quad Seven deletions on squares}
 
-\claim{Computational claim 9.1.}In a primitive perfect squared square every
+\claim{Computational claim 10.1.}In a primitive perfect squared square every
 prime fails to divide at least eight sides; that is, \lean{EightNonmultiples}
-holds. By Theorem~8.1, deleting at most seven tiles never changes the gcd.\upr
+holds. By Theorem~9.1, deleting at most seven tiles never changes the gcd.\upr
 
-The argument has two parts (\texttt{notes/seven.md}). First, if $k$ sides are
-nonmultiples of $p$, a $k\times k$ minor of the seam matrix of the dissection is
-nonsingular and divisible by $p$; total unimodularity of each direction and a
-Laplace expansion bound it by $\binom{k}{\lfloor k/2\rfloor}$, so only $p\le35$
-matter for $k\le7$. Theorem~7.1 formalizes the rank step but not this
-determinant bound. Second, \texttt{probes/seven.py} enumerates, for
+The argument has two parts (\texttt{notes/seven.md}). First, only finitely
+many primes matter. Version~1 used a determinant bound on the seam matrix
+($p\le\binom{k}{\lfloor k/2\rfloor}\le35$), of which only the rank step is
+formalized (Theorem~8.1). Version~2 replaces it with integer certificates: for
+each of the $4{,}743$ one-axis layouts with $k\le7$, integer row echelon forms
+give an integer $D$ such that a solution with all tile residues nonzero modulo
+$p$ requires $p\mid D$. For $4{,}730$ layouts every such prime is at most $13$;
+the other $13$ layouts have a unique rational solution whose residue pattern can
+differ only for $p=2,3$. For $p=17,\dots,37$ no matched pair passes the geometry
+test. This was found by another agent and recomputed independently by
+\texttt{probes/certs.py} (run \texttt{python3 -I probes/certs.py probes/seven.py},
+a few seconds). Second, \texttt{probes/seven.py} enumerates, for
 $k=2,\dots,7$ and every such prime, the order types of the projected intervals,
 solves for endpoint residues, matches the two axes, and refutes every survivor by
 Fourier--Motzkin elimination. The table lists the labelled configurations at
@@ -567,11 +655,12 @@ $k$ & $r$ & one-axis records & pairs after matching & survive geometry\\
 \end{tabular}
 \end{center}
 
-A kernel-checked version would need the determinant bound and a verified
-enumeration: soundness of the order-type abstraction, of each pruning rule, of
+A kernel-checked version no longer needs the determinant bound: the six primes
+$2,\dots,13$, the integer certificates and the $13$ exceptional layouts are
+finite checks. It still needs a verified enumeration: soundness of the order-type abstraction, of each pruning rule, of
 the matching and of $416$ Farkas certificates.
 
-\subsection*{9.2\quad Eight deletions}
+\subsection*{10.2\quad Eight deletions}
 
 \texttt{probes/seven8.py} runs the same tests with eight nonmultiples, where the
 determinant bound is $\binom84=70$. For every odd prime $p\le67$ and both board
@@ -583,15 +672,15 @@ $4$, while the same code at modulus $2$ recovers all $2{,}242$. The runs are
 \texttt{python3 probes/seven8.py 8 \textit{primes}}, with a comma-separated list of
 primes, and \texttt{python3 probes/mod4.py probes/seven8.py 4}.
 
-\claim{Conjecture 9.2.}If deleting eight tiles changes the gcd of a perfect
+\claim{Conjecture 10.2.}If deleting eight tiles changes the gcd of a perfect
 squared square, the new gcd is exactly twice the old one, the deleted tiles are
 exactly the tiles of odd reduced side, and the reduced side is even.\upr
 
 The computation also gives at least nine nonmultiples of every odd prime, under
 the same unformalized assumptions. Whether nine or ten is attained for $p=3$
-(compare Theorem~8.2), and the true minima for $p\ge5$, are open.
+(compare Theorem~9.2), and the true minima for $p\ge5$, are open.
 
-\subsection*{9.3\quad Rectangles}
+\subsection*{10.3\quad Rectangles}
 
 For rectangles, \texttt{probes/rect.py} adapts the enumeration to boards with
 two independent residues, and \texttt{notes/rect.md} explains it. Write $k(p)$
@@ -606,10 +695,10 @@ $p$ & lower bound & witness & status of the lower bound\\
 \midrule
 2 & 3 & $259\times261$, order 13 & Lean (Theorem~3.1)\\
 3 & 5 & $781\times680$, order 15 & Lean when $WH\equiv2$; otherwise \texttt{rect.py}\\
-5 & 6 & $54117\times82078$, order 25 & \texttt{rect.py}\\
-7 & 7 & $33\times32$, order 9 & \texttt{rect.py}\\
-11 & 8 & $69\times61$, order 9 & \texttt{rect.py}\\
-$\ge13$ & 8 & --- & \texttt{rect.py}\\
+5 & 6 & $54117\times82078$, order 25 & Lean if $W\equiv H$; otherwise \texttt{rect.py}\\
+7 & 7 & $33\times32$, order 9 & \texttt{rect.py} (Lean gives 6 if $W\equiv H$)\\
+11 & 8 & $69\times61$, order 9 & \texttt{rect.py} (Lean gives 6 if $W\equiv H$)\\
+$\ge13$ & 8 & --- & \texttt{rect.py} (Lean gives 6 if $W\equiv H$)\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -620,10 +709,10 @@ $33\times32$ rectangle is Moroń's; the $69\times61$ rectangle is the other
 perfect rectangle of order nine \cite{1,2}. \texttt{probes/rect\_check.py} rechecks
 the witnesses independently.
 
-\stitle{10}{Lean verification and reproduction}\label{lean}
+\stitle{11}{Lean verification and reproduction}\label{lean}
 
 The formalization uses Lean~4.37.1 and Mathlib~4.37.1 \cite{11} with a pinned manifest; every
-file is a Lean module. \texttt{Challenge.lean} states the $22$ theorems of this
+file is a Lean module. \texttt{Challenge.lean} states the $30$ theorems of this
 paper with \texttt{sorry} and the three definitions they use (\lean{Rect},
 \lean{nonmult}, \lean{EightNonmultiples}); the module tree \texttt{TileGcd}
 proves them. The square-parity bound of \cite{6} is included as
@@ -639,12 +728,14 @@ proves them. The square-parity bound of \cite{6} is included as
 \lean{scale}, \lean{transfer} & Theorems 2.2, 2.3\\
 \lean{three_nonmult}, \lean{delete_two} & Theorems 3.1, 3.2\\
 \lean{six_nonmult}, \lean{delete_five_of_dvd} & Theorems 4.2, 4.3\\
+\lean{areaMod}, \lean{six_nonmult_coprime}, \lean{six_nonmult_sq}, \lean{six_nonmult_sq_modulus}, \lean{delete_five} & Lemma 7.1, Theorem 7.2\\
+\lean{seven_nonmult_three}, \lean{six_nonmult_of_residue}, \lean{six_nonmult_rect} & Theorems 7.3, 7.4\\
 \lean{eight_nonmult_two}, \lean{delete_seven_two} & Theorems 5.1, 5.2\\
 \lean{card_mod_three}, \lean{five_nonmult_three}, \lean{four_nonmult_three} & Theorems 6.1, 6.2\\
-\lean{rigid}, \lean{rigid_zero} & Theorem 7.1\\
-\lean{delete_seven_of}, \lean{nine_ten_of} & Theorems 8.1, 8.2 (conditional)\\
+\lean{rigid}, \lean{rigid_zero} & Theorem 8.1\\
+\lean{delete_seven_of}, \lean{nine_ten_of} & Theorems 9.1, 9.2 (conditional)\\
 \lean{Witness.sharp_two}, \lean{three_deletions_change}, \lean{eight_deletions_change} & Theorems 3.3, 5.3\\
-\lean{Witness.witness_three}, \lean{witness_five}, \lean{witness_seven}, \lean{witness_eleven} & Theorem 6.3, Section 9.3\\
+\lean{Witness.witness_three}, \lean{witness_five}, \lean{witness_seven}, \lean{witness_eleven} & Theorem 6.3, Section 10.3\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -669,8 +760,19 @@ python3 probes/seven.py && python3 probes/rect.py
 What is formalized is the grid model of Section~2. The passage from a
 dissection with real coordinates to integer coordinates is the standard scaling
 argument and is not formalized. The determinant bound and enumeration of
-Section~\hyperref[evidence]{9}, and the written arguments in \texttt{notes/}, are not
+Section~\hyperref[evidence]{10}, and the written arguments in \texttt{notes/}, are not
 formalized.
+
+\subsection*{Changes in version 2}
+
+Version~1 proved five-deletion invariance on squares only for primes dividing
+the reduced side. Version~2 adds Section~7: the unconditional five-deletion
+theorem for perfect squared squares (\lean{delete_five}), six nonmultiples of
+every modulus on primitive squares, seven nonmultiples of $3$ when $3\nmid n$,
+and six nonmultiples of primes $p\ge5$ on rectangles with $W\equiv H\pmod p$,
+all with new Lean proofs and Comparator checks. In Section~10.1 the seam
+determinant bound is replaced by independently recomputed integer certificates;
+seven-deletion invariance remains unverified.
 
 \subsection*{Provenance}
 

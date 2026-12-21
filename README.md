@@ -1,8 +1,8 @@
 # The tile gcd of perfect squared rectangles under deletion
 
-[Paper (PDF)](paper/tile-gcd.pdf) · [Statements](Challenge.lean) · [Lean proofs](TileGcd/) · [Provenance](formalization.yaml) · [Computations](probes/)
+[Paper, version 2 (PDF)](paper/tile-gcd.pdf) · [Statements](Challenge.lean) · [Lean proofs](TileGcd/) · [Provenance](formalization.yaml) · [Computations](probes/)
 
-Dissect a rectangle into at least two squares of distinct integer sides and let *g* be the gcd of the sides. **Deleting any two tiles never changes *g*. On a square board, deleting any seven tiles never doubles it, and deleting five never multiplies it by a prime dividing the reduced side.** Both "two" and "seven" are sharp:
+Dissect a rectangle into at least two squares of distinct integer sides and let *g* be the gcd of the sides. **On a square board, deleting any five tiles never changes *g*.** Eight deletions can change it; six and seven are open. On rectangles, deleting any two tiles never changes *g*, and two is sharp:
 
 ![Bouwkamp's 259 x 261 rectangle with its three odd tiles shaded, and the side-110 perfect square with its eight odd tiles shaded](paper/witnesses.svg)
 
@@ -17,6 +17,8 @@ All statements are in [`Challenge.lean`](Challenge.lean) (namespace `TileGcd`) a
 | `three_nonmult` | Primitive: every modulus *m* ≥ 2 fails to divide at least 3 sides. |
 | `delete_two` | Deleting ≤ 2 tiles never changes the gcd (any rectangle). |
 | `six_nonmult` | Primitive and *m* divides both board sides: at least 6 nonmultiples. |
+| `delete_five`, `six_nonmult_sq` | **Squares: deleting ≤ 5 tiles never changes the gcd**; every modulus fails to divide at least 6 sides of a primitive square. |
+| `six_nonmult_coprime`, `seven_nonmult_three`, `six_nonmult_rect`, `areaMod` | Odd prime not dividing the side: 6 nonmultiples (no primitivity needed); 7 nonmultiples of 3 when 3 ∤ *n*; 6 for primes *p* ≥ 5 on rectangles with *W* ≡ *H* (mod *p*). |
 | `delete_five_of_dvd` | Deleting ≤ 5 tiles never multiplies the gcd by a prime dividing both reduced sides. |
 | `eight_nonmult_two`, `delete_seven_two` | Squares: at least 8 odd sides; deleting ≤ 7 tiles never doubles the gcd. |
 | `card_mod_three`, `five_nonmult_three`, `four_nonmult_three` | The number of sides prime to 3 is the area mod 3, with consequences. |
@@ -35,11 +37,11 @@ lake build                                 # TileGcd.lean prints the axiom repor
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module. Comparator accepted all 22 declarations locally with the Lean kernel, con-ron and NanoDa.
+Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module. Comparator accepted all 30 declarations locally with the Lean kernel, con-ron and NanoDa.
 
 ## What is not proved in Lean
 
-Section 9 of the paper reports exact computations, labelled as evidence: `probes/seven.py` and `probes/seven-independent.py` support `EightNonmultiples` (hence seven-deletion invariance on squares); `probes/seven8.py` and `probes/mod4.py` suggest that when eight deletions change the gcd it exactly doubles; `probes/rect.py` gives the minima 5, 6, 7, 8 for *p* = 3, 5, 7, 11 on rectangles. They rely on an unformalized determinant bound and an unverified enumeration. Each needs only Python 3; `python3 probes/seven.py` and `python3 probes/rect.py` finish in seconds. A written proof of five-deletion invariance for primes not dividing the side is in `notes/square-gcd.md`, and its formalization is in progress. The other files in `notes/` are the working notes behind the paper.
+Section 9 of the paper reports exact computations, labelled as evidence: `probes/seven.py` and `probes/seven-independent.py` support `EightNonmultiples` (hence seven-deletion invariance on squares); `probes/seven8.py` and `probes/mod4.py` suggest that when eight deletions change the gcd it exactly doubles; `probes/rect.py` gives the minima 5, 6, 7, 8 for *p* = 3, 5, 7, 11 on rectangles. The finite prime range now rests on integer certificates recomputed by `probes/certs.py` instead of the seam-determinant bound; the soundness of the enumeration is still unverified. Each needs only Python 3; `python3 probes/seven.py` and `python3 probes/rect.py` finish in seconds. The files in `notes/` are the working notes behind the paper; `notes/square-gcd.md` is an older written proof of five-deletion invariance, superseded by the Lean proof.
 
 ## Sources and contributions
 
