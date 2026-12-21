@@ -377,8 +377,10 @@ $129$ form a staggered chain, and the remaining $128\times132$ region is Moroń'
 $32\times33$ rectangle scaled by four (Figure~1). The written analysis in
 \texttt{notes/three-odd.md} shows that this staggered shape is forced whenever
 three deletions change the gcd and that $13$ is the least order; that analysis is
-not formalized. It also reports that the rectangle contradicts Lemma~6 of
-Sadeghi Bigham et al.\ \cite{10}.
+not formalized. The rectangle is a counterexample to Lemma~6 of
+Sadeghi Bigham et al.\ \cite{10}, which states: ``If $B\subseteq\mathbb N$
+includes exactly three odd numbers, then $B$ cannot tile any rectangle.'' Its
+tiles have distinct sides, exactly three of them odd.
 
 \stitle{4}{Moduli dividing both board sides}
 
@@ -785,17 +787,17 @@ under Apache-2.0 and this paper under CC~BY~4.0.
 
 \subsection*{References}
 {\small
-\entry{1}{S.~E.~Anderson, \href{https://www.squaring.net/sq/ss/s-pss.html}{Element parity counts in perfect squared squares}, and the catalogues at \href{https://www.squaring.net}{squaring.net}.}
+\entry{1}{S.~E.~Anderson, \href{https://www.squaring.net/sq/ss/s-pss.html}{`Special' perfect squared squares}, section ``Parity counts in PSSs'', and the catalogues at \href{https://www.squaring.net}{squaring.net}.}
 \entry{2}{R.~L.~Brooks, C.~A.~B.~Smith, A.~H.~Stone and W.~T.~Tutte, \href{https://doi.org/10.1215/S0012-7094-40-00718-9}{The dissection of rectangles into squares}, \emph{Duke Math.\ J.} \textbf{7} (1940), 312--340.}
 \entry{3}{C.~J.~Bouwkamp, \href{https://dwc.knaw.nl/DL/publications/PU00018294.pdf}{On the dissection of rectangles into squares, II}, \emph{Proc.\ Kon.\ Ned.\ Akad.\ Wetensch.} \textbf{50} (1947), 58--71.}
 \entry{4}{A.~J.~W.~Duijvestijn, \href{https://doi.org/10.1016/0095-8956(78)90041-2}{Simple perfect squared square of lowest order}, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{25} (1978), 240--243.}
-\entry{5}{C.~J.~Bouwkamp and A.~J.~W.~Duijvestijn, \emph{Catalogue of simple perfect squared squares of orders 21 through 25}, Eindhoven University of Technology, EUT Report 92-WSK-03, 1992.}
+\entry{5}{C.~J.~Bouwkamp and A.~J.~W.~Duijvestijn, \href{https://research.tue.nl/en/publications/eed4acdd-9ad2-46a4-a746-ac1f4a08890d}{\emph{Catalogue of simple perfect squared squares of orders 21 through 25}}, EUT Report 92-WSK-03, Eindhoven University of Technology, November 1992.}
 \entry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{Odd tiles in a perfect squared square}, Hexagon 2612.05367, 2026. Lean source: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
 \entry{7}{E.~W.~Weisstein, \href{https://mathworld.wolfram.com/PerfectSquareDissection.html}{Perfect square dissection}, MathWorld.}
 \entry{8}{B.~L.~Moss, \href{https://www.squaring.net/history_theory/Z_SRBook.pdf}{\emph{Squared rectangles}}, §D4.1, manuscript at squaring.net.}
-\entry{9}{F.~V.~Henle and J.~M.~Henle, \href{https://doi.org/10.1080/00029890.2008.11920491}{Squaring the plane}, \emph{Amer.\ Math.\ Monthly} \textbf{115} (2008), 3--12; and Squaring and not squaring one or more planes, \emph{Online J.\ Anal.\ Comb.} \textbf{10} (2015).}
-\entry{10}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{Tiling rectangles and the plane using squares of integral sides}, \emph{Mathematics} \textbf{12} (2024), 1027.}
-\entry{11}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, CADE~28 (2021).}
+\entry{9}{F.~V.~Henle and J.~M.~Henle, \href{https://doi.org/10.1080/00029890.2008.11920491}{Squaring the plane}, \emph{Amer.\ Math.\ Monthly} \textbf{115} (2008), 3--12; and \href{https://doi.org/10.61091/ojac-1006}{Squaring and not squaring one or more planes}, \emph{Online J.\ Anal.\ Comb.} \textbf{10} (2015), 1--18.}
+\entry{10}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{Tiling rectangles and the plane using squares of integral sides}, \emph{Mathematics} \textbf{12}(7) (2024), 1027.}
+\entry{11}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean~4 theorem prover and programming language}, CADE~28, LNCS, Springer, 2021, 625--635.}
 }
 
 \label{lastpage}
