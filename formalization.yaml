@@ -25,10 +25,19 @@ project:
     second for m = 2. Further bounds for primitive rectangles: at least six
     sides are not multiples of m >= 2 if m divides both board sides; at least
     six are not divisible by a prime p >= 5 if the board sides are congruent
-    modulo p; at least five are not divisible by 3 if the area is 2 modulo 3.
-    The number of sides not divisible by 3 is congruent to the area modulo 3.
+    modulo p; at least five are not divisible by 3. The number of sides not divisible by 3 is congruent to the area modulo 3.
     Four explicit rectangles have exactly 5, 6, 7 and 8 sides not divisible by
-    3, 5, 7 and 11.
+    3, 5, 7 and 11. A dissection with real sides is, up to scaling, one with
+    integer sides and corners. For large primes, with equal tiles allowed: if m
+    divides a side of the rectangle, or the two sides are congruent modulo m
+    and m divides some tile, and k sides are not divisible by m, then m divides
+    D times the gcd for some positive D <= binom(k, k/2), so a prime m that
+    does not divide all sides is at most binom(k, k/2), and less than 2^k in a
+    square; a prime that divides a tile but neither side of the rectangle is
+    less than binom(k, k/2)^2 and 4^k. Deleting d tiles, not all, from a square
+    multiplies the gcd by at most binom(d, d/2), and deleting at most eight
+    from a perfect one by one of 1, 2, 4, ..., 64. Three statements check
+    numbers in the figures.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
@@ -57,7 +66,7 @@ sources:
     type: paper
     relationship: background
     id: "https://doi.org/10.1007/BF01444289"
-    note: "Commensurability of the sides of a squared rectangle, the unformalized step to the integer grid."
+    note: "Commensurability of the sides of a squared rectangle, proved here as exists_rect."
   - title: "Element parity counts in perfect squared squares, and the squaring.net catalogues"
     authors: ["Stuart E. Anderson"]
     type: other
@@ -72,12 +81,11 @@ sources:
     note: "The eight-and-nine odd tile bound. Its Lean proof (github.com/Sinity/odd-tiles) is adapted here as SquareParity.lean, with definitions exposed; the deletion theorems are new."
 status:
   scope: >-
-    The 29 theorems listed in comparator.json, in the integer grid model of
-    Challenge.lean, without hypotheses beyond those stated. Not formalized: the
-    passage from real to integer coordinates; whether eight deletions can
-    multiply the gcd by four; exact minima for primes p >= 5; rectangle minima
-    beyond the listed cases; whether six is attained in six_nonmult for powers
-    of two and in six_nonmult_rect. The computations about these in Section 7 of the
+    The 41 theorems listed in comparator.json, without hypotheses beyond those
+    stated. Not formalized: whether eight deletions can multiply the gcd by
+    four or more; exact minima for primes p >= 5; rectangle minima beyond
+    p = 2 and 3; whether six is attained in six_nonmult for powers of two and
+    in six_nonmult_rect. The computations about these in Section 8 of the
     paper are evidence only and no theorem depends on them.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -91,7 +99,7 @@ automation:
         Coordinated agents developed the arguments, checked prior work, wrote
         the Lean proofs, the exact Python computations and the paper. Lean's
         kernel and NanoDa accepted the proofs through Comparator; a local
-        con-ron replay ran out of memory and decided nothing.
+        con-ron replay of version 4 ran out of memory and decided nothing.
       prompting_notes: "Investigate which deletions of tiles preserve the gcd of a perfect squared square, with Lean verification."
   spend_usd: "Subscription usage, cost not separately measured."
   notes: >-
@@ -224,6 +232,54 @@ alignment:
       status: proved
     - source: "paper, Section 6, table"
       lean: "TileGcd.Witness.witness_eleven"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 2.2"
+      lean: "TileGcd.exists_rect"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 6.3(c)"
+      lean: "TileGcd.five_nonmult_of_three"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.1(a)"
+      lean: "TileGcd.Repeated.modulus_bound"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.1(b)"
+      lean: "TileGcd.Repeated.prime_le"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.1(b)"
+      lean: "TileGcd.Repeated.prime_lt_two_pow"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.1(c)"
+      lean: "TileGcd.Repeated.delete_factor_le"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Section 7, eight deletions"
+      lean: "TileGcd.delete_eight_two_pow"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "TileGcd.Repeated.prime_lt_sq"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "TileGcd.Repeated.prime_lt_four_pow"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Figure 3"
+      lean: "TileGcd.Witness.level_sums"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Section 5"
+      lean: "TileGcd.Witness.surrounded"
+      module: "TileGcd"
+      status: proved
+    - source: "Odd tiles in a perfect squared square, figure of four witnesses"
+      lean: "TileGcd.Witness.four_witnesses"
       module: "TileGcd"
       status: proved
 acknowledgements: "C. J. Bouwkamp, A. J. W. Duijvestijn, Stuart E. Anderson and the squaring.net catalogues, J. DeVincentis, and the Lean and Mathlib communities."
