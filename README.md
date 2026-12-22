@@ -24,7 +24,7 @@ All statements are in [`Challenge.lean`](Challenge.lean) (namespace `TileGcd`, t
 | `potential`, `level_law`, `class_law` | The balance of signed sides along one axis, on which the proof rests. |
 | `scale`, `transfer` | Every dissection is *g* times a primitive one; deletions transfer to the quotient. |
 | `three_nonmult`, `delete_two` | Rectangles: at least 3 nonmultiples of every modulus (primitive), and deleting ≤ 2 tiles never changes the gcd. |
-| `six_nonmult`, `six_nonmult_rect`, `card_mod_three`, `five_nonmult_three` | Primitive rectangles: 6 nonmultiples if *m* divides both sides, or if *p* ≥ 5 is prime and *W* ≡ *H* mod *p*; 5 nonmultiples of 3 if *WH* ≡ 2 mod 3. For any rectangle, the number of sides not divisible by 3 is congruent to *WH* modulo 3. |
+| `six_nonmult`, `six_nonmult_rect`, `card_mod_three`, `five_nonmult_three` | Primitive rectangles: at least 6 nonmultiples if *m* divides both sides, or if *p* ≥ 5 is prime and *W* ≡ *H* mod *p*; at least 5 nonmultiples of 3 if *WH* ≡ 2 mod 3. For any rectangle, the number of sides not divisible by 3 is congruent to *WH* modulo 3. |
 | `Witness.*` | Explicit dissections: squares of side 110, 1026 and 316 where 8, 9 and 10 deletions change the gcd; Bouwkamp's 259 × 261 rectangle, where 3 do; a 195 × 141 rectangle attaining nine for the prime 3; and rectangles with 5, 6, 7, 8 nonmultiples of 3, 5, 7, 11. |
 
 Only the axioms `propext`, `Classical.choice` and `Quot.sound` are used, with no `native_decide`. The model is the integer grid; the step from real coordinates to the grid is not formalized.
@@ -58,4 +58,4 @@ These scripts are exact computations but not formal proofs, and no theorem depen
 - The eight-and-nine odd tile bound is from the earlier paper [Odd tiles in a perfect squared square](https://hexagonmath.org/2612.05367) ([Sinity/odd-tiles](https://github.com/Sinity/odd-tiles)).
 - Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5, Opus 5.6) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed, and no claim of priority is made beyond the literature search described in the paper.
 
-Code is licensed under Apache-2.0 (`LICENSE`); the paper, figure and notes under CC BY 4.0 (`NOTICE`).
+The whole repository, including the paper, is licensed under Apache-2.0 (`LICENSE`). The paper is also available under CC BY 4.0 (`NOTICE`).
