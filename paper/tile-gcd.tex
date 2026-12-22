@@ -51,14 +51,14 @@
 \fancyhf{}
 \fancyhead[L]{\color{jade}\smallcapline{DISCRETE GEOMETRY}}
 \fancyhead[R]{\masthead{The tile gcd under deletion}}
-\fancyfoot[L]{\masthead{\hyperref[lean]{Lean verification}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[evidence]{Computational evidence}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}21 December 2026}}
+\fancyfoot[L]{\masthead{\hyperref[lean]{Lean verification}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[evidence]{Computational evidence}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}22 December 2026}}
 \fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
 \renewcommand{\headrulewidth}{.4pt}
 \renewcommand{\footrulewidth}{0pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
 \fancypagestyle{opening}{
   \fancyhead[L]{\color{jade}\smallcapline{TILINGS}}
-  \fancyhead[R]{\masthead{Version 2\enspace\textcolor{thinrule}{/}\enspace 21 December 2026}}
+  \fancyhead[R]{\masthead{Version 3\enspace\textcolor{thinrule}{/}\enspace 22 December 2026}}
 }
 
 \makeatletter
@@ -113,9 +113,9 @@ fails to divide at least six sides of a primitive perfect squared square. The
 perfect square of side $110$ shows that eight deletions can change the gcd;
 deleting seven never doubles it. On every rectangle, deleting at most two tiles
 never changes the gcd, and Bouwkamp's $259\times261$ rectangle shows this is
-sharp. If $m$ divides both reduced board sides of a rectangle, at least six
-sides are not multiples of $m$, and the same holds for primes $p\ge5$ when the
-two sides are congruent modulo $p$. All of these statements and the witnesses
+sharp. If $m$ divides both board sides of a primitive rectangle, at least six
+sides are not multiples of $m$, and the same holds for primes $p\ge5$ on
+primitive rectangles with congruent sides modulo $p$. All of these statements and the witnesses
 are verified in Lean~4 with Mathlib. Seven-deletion invariance on squares is
 proved conditionally on one named hypothesis, that every prime fails to divide
 at least eight sides of a primitive perfect squared square; supporting
@@ -172,7 +172,7 @@ $\le5$ deletions never multiply the gcd by a prime dividing both reduced sides &
 $|\nm_m(S)|\ge6$ for every $m\ge2$ (primitive) & squares & ---\\
 \textbf{deleting $\le5$ tiles keeps the gcd} & squares & side $110$: eight deletions change it\\
 deleting $\le7$ tiles never doubles the gcd & squares & side $110$\\
-$|\nm_p(S)|\ge6$ if $p\ge5$ prime, $W\equiv H\pmod p$ & rectangles & ---\\
+$|\nm_p(S)|\ge6$ if $p\ge5$ prime, $W\equiv H\pmod p$ (primitive) & rectangles & ---\\
 $|\nm_3(S)|\equiv WH \pmod 3$ & rectangles & $781\times680$ has $5$ when $WH\equiv2$\\
 virtual sides compatible on both axes are proportional to $S$ & rectangles & ---\\
 \midrule
@@ -321,11 +321,18 @@ those to the left of tile $i$ on a row through it sum to $x_i\pmod m$
 tile, the one containing their common cell.
 
 \thm{2.2}{scale}
-Let $g$ be the gcd of $S$. Every coordinate and both board sides are multiples
-of $g$, and dividing everything by $g$ gives a primitive dissection
+Let $g$ be the gcd of $S$. There is a primitive dissection
 $\mathrm{Rect}\ W'\,H'\,S'\,x'\,y'$ with $W=gW'$, $H=gH'$ and $S=gS'$.\upr
 
-\pf By Lemma~2.1 each $x_i$, $y_i$, $W$ and $H$ is a sum of sides.\pmark
+The compared statement records only the board sides and the side set. The
+coordinates of the quotient are constructed in the proof: by Lemma~2.1 every
+$x_i$ and $y_i$ is a sum of sides, hence a multiple of $g$
+(\lean{gcd_dvd_x}, \lean{gcd_dvd_y}), and the proof takes $x'_j=x_{gj}/g$ and
+$y'_j=y_{gj}/g$ (\lean{rescale}). These coordinate equations are not part of
+the statement of Theorem~2.2.
+
+\pf By Lemma~2.1, $W$ and $H$ are sums of sides, and so are all coordinates;
+divide by $g$ as described.\pmark
 
 \thm{2.3}{transfer}
 For any finite set $D$ there are a primitive quotient as in Theorem~2.2 and
@@ -693,23 +700,30 @@ rectangles.
 \small
 \begin{tabular}{@{}rccl@{}}
 \toprule
-$p$ & lower bound & witness & status of the lower bound\\
+$p$ & $k(p)\le$ & witness (Lean) & lower bound\\
 \midrule
-2 & 3 & $259\times261$, order 13 & Lean (Theorem~3.1)\\
-3 & 5 & $781\times680$, order 15 & Lean when $WH\equiv2$; otherwise \texttt{rect.py}\\
-5 & 6 & $54117\times82078$, order 25 & Lean if $W\equiv H$; otherwise \texttt{rect.py}\\
-7 & 7 & $33\times32$, order 9 & \texttt{rect.py} (Lean gives 6 if $W\equiv H$)\\
-11 & 8 & $69\times61$, order 9 & \texttt{rect.py} (Lean gives 6 if $W\equiv H$)\\
-$\ge13$ & 8 & --- & \texttt{rect.py} (Lean gives 6 if $W\equiv H$)\\
+2 & 3 & $259\times261$, order 13 & $3$: Lean, all rectangles (Thm.~3.1)\\
+3 & 5 & $781\times680$, order 15 & $5$: Lean if $WH\equiv2$ (Thm.~6.2); else \texttt{rect.py}\\
+5 & 6 & $54117\times82078$, order 25 & $6$: \texttt{rect.py}; Lean only if $W\equiv H$ (Thm.~7.4)\\
+7 & 7 & $33\times32$, order 9 & $7$: \texttt{rect.py}; Lean gives $6$ if $W\equiv H$\\
+11 & 8 & $69\times61$, order 9 & $8$: \texttt{rect.py}; Lean gives $6$ if $W\equiv H$\\
+$\ge13$ & --- & --- & $8$: \texttt{rect.py}; Lean gives $6$ if $W\equiv H$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-All five witnesses are verified in Lean (namespace \lean{TileGcd.Witness}), so
-each listed lower bound, where proved, is sharp. The
-$33\times32$ rectangle is Moroń's; the $69\times61$ rectangle is the other
-perfect rectangle of order nine \cite{1,2}. \texttt{probes/rect\_check.py} rechecks
-the witnesses independently.
+The witnesses are verified in Lean (namespace \lean{TileGcd.Witness}), so the
+second column is a proved upper bound on $k(p)$ over all primitive perfect
+squared rectangles. A Lean lower bound is attained only when the witness lies
+in the class that lower bound covers. This holds for $p=2$ (all rectangles) and
+for $p=3$, where $781\cdot680\equiv2\pmod3$. It does not hold for $p=5,7,11$:
+the witnesses have sides $\equiv2,3$; $5,4$; and $3,6$ modulo $p$, so they are
+not in the class $W\equiv H\pmod p$ of Theorem~7.4, and whether $6$ is attained
+in that class is not established here. For $p=5,7,11$ the equality of the two
+columns rests on \texttt{rect.py}. The $33\times32$ rectangle is Moroń's; the
+$69\times61$ rectangle is the other perfect rectangle of order nine
+\cite{1,2}. \texttt{probes/rect\_check.py} rechecks the witnesses
+independently.
 
 \stitle{11}{Lean verification and reproduction}\label{lean}
 
@@ -764,6 +778,16 @@ dissection with real coordinates to integer coordinates is the standard scaling
 argument and is not formalized. The determinant bound and enumeration of
 Section~\hyperref[evidence]{10}, and the written arguments in \texttt{notes/}, are not
 formalized.
+
+\subsection*{Changes in version 3}
+
+Corrections after an editorial review, with no change to the Lean statements:
+the rectangle table of Section~10.3 now separates the proved upper bounds
+(witnesses) from the lower bounds and their classes, since the witnesses for
+$p=5,7,11$ do not have congruent sides; Theorem~2.2 is stated as compared, with
+the coordinate construction attributed to its proof; primitivity is stated
+wherever sides are counted; and the licence scopes and the reuse of
+\texttt{SquareParity.lean} are recorded in the metadata.
 
 \subsection*{Changes in version 2}
 

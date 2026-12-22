@@ -4,7 +4,10 @@ project:
   name: "The tile gcd of perfect squared rectangles under deletion"
   description: >-
     A perfect squared rectangle is a rectangle dissected into at least two
-    squares of distinct integer sides. The formalization asks how many tiles
+    squares of distinct integer sides. A dissection is primitive if its sides
+    have gcd one; every dissection is its gcd times a primitive one, and all
+    counts of sides below refer to primitive dissections, i.e. to sides after
+    dividing by the gcd. The formalization asks how many tiles
     must be deleted before the gcd of the remaining sides can change. Deleting
     at most five tiles from a perfect squared square never changes it, because
     every modulus m >= 2 fails to divide at least six sides of a primitive
@@ -12,15 +15,20 @@ project:
     deletions can change it, and seven deletions never double it. On every
     rectangle, deleting two tiles never changes the gcd, since every modulus
     fails to divide at least three sides of a primitive dissection; Bouwkamp's
-    259 x 261 rectangle shows this is sharp. If m divides both reduced board
-    sides, at least six sides are not multiples of m, and the same holds for
-    primes p >= 5 when the sides are congruent modulo p. The number of sides
+    259 x 261 rectangle shows this is sharp. If m divides both board
+    sides of a primitive rectangle, at least six sides are not multiples of m,
+    and the same holds for primes p >= 5 on primitive rectangles whose sides
+    are congruent modulo p. The number of sides
     prime to 3 is congruent to the area modulo 3. Seven-deletion invariance on
     squares is proved conditionally on the explicitly named, unproved
     hypothesis EightNonmultiples.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
-  license: "Apache-2.0"
+  license: "Apache-2.0 AND CC-BY-4.0 (Apache-2.0 for code: Lean sources, probes/, paper/figures.py; CC-BY-4.0 for paper/tile-gcd.tex, paper/tile-gcd.pdf, paper/witnesses.svg and notes/; see NOTICE)"
+related_formalizations:
+  - id: "https://github.com/Sinity/odd-tiles/tree/380c546c657d58df3c3fca8831f423314dd73ba7"
+    relationship: adapts
+    note: "SquareParity.lean (the eight-and-nine odd tile bound) is reused from this repository with its definitions exposed for the module system."
 classification:
   arxiv: ["math.CO", "math.MG"]
   msc2020: ["52C20", "05B45", "11A05", "68V15"]
