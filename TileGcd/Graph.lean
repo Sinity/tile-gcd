@@ -113,8 +113,8 @@ lemma Net.two_le (N : Net p bat bt A) {v : ℕ} (h : ∃ e ∈ A, e.1 = v ∨ e.
   have hlt := N.lt f hfA
   have hr := N.res f hfA
   rcases G_unit (bat := bat) (bt := bt) (e := f)
-    (δ := fun w => if w = v then (1 : ZMod p) else 0) (unit_of (R := ZMod p) (P := fun w => w = v) hfv
-    (by omega)) with e | e
+    (δ := fun w => if w = v then (1 : ZMod p) else 0)
+    (unit_of (R := ZMod p) (P := fun w => w = v) hfv (by omega)) with e | e
   · exact hr (sub_eq_zero.mp (e.symm.trans hs)).symm
   · exact hr (sub_eq_zero.mp (neg_eq_zero.mp (e.symm.trans hs))).symm
 
@@ -135,7 +135,8 @@ lemma Net.three_le (N : Net p bat bt A) {ρ : ZMod p}
     intro f hf
     obtain ⟨hfA, hfv⟩ := mem_filter.mp hf
     exact ⟨hfA, N.lt f hfA, G_unit (e := f)
-      (δ := fun w : ℕ => if (w : ZMod p) = ρ then (1 : ℤ) else 0) (unit_of (R := ℤ) (P := fun w : ℕ => (w : ZMod p) = ρ) hfv
+      (δ := fun w : ℕ => if (w : ZMod p) = ρ then (1 : ℤ) else 0)
+      (unit_of (R := ℤ) (P := fun w : ℕ => (w : ZMod p) = ρ) hfv
       (fun hh => N.res f hfA (hh.1.trans hh.2.symm)))⟩
   by_contra hlt
   have hc : (A.filter fun e : ℕ × ℕ => (e.1 : ZMod p) = ρ ∨ (e.2 : ZMod p) = ρ).card = 1 ∨
@@ -193,11 +194,11 @@ lemma cl_append_eq {cls : List ℕ} {x : ℕ} : cl (cls ++ [x]) cls.length = x :
 lemma mx_eq (a b : ℕ) : mx a b = max a b := by
   unfold mx
   by_cases h : a ≤ b
-  · rw [Nat.ble_eq_true_of_le h, cond_true, max_eq_right h]
+  · rw [Nat.ble_eq_true_of_le h, Bool.cond_true, max_eq_right h]
   · have : Nat.ble a b = false := by
       rw [← Bool.not_eq_true, Nat.ble_eq]
       exact h
-    rw [this, cond_false, max_eq_left (not_le.mp h).le]
+    rw [this, Bool.cond_false, max_eq_left (not_le.mp h).le]
 
 lemma beq_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
   rw [← Bool.not_eq_true, Nat.beq_eq]
@@ -250,7 +251,8 @@ lemma Lev.extend {cls : List ℕ} {c : ℕ} {l : ℕ → ℕ} {t : ℕ → ZMod 
     have hm : max c (c + 1) = c + 1 := by omega
     have ht {y : ℕ} (hy : y < c) : Function.update t c (w : ZMod p) y = t y :=
       Function.update_of_ne hy.ne _ _
-    refine ⟨c, by omega, Function.update t c (w : ZMod p), fun y hy => ht hy, hinj c, ?_, ?_, ?_, ?_⟩
+    refine ⟨c, by omega, Function.update t c (w : ZMod p), fun y hy => ht hy, hinj c,
+      ?_, ?_, ?_, ?_⟩
     · intro i hi
       rw [hlen] at hi
       rw [hm]
@@ -325,9 +327,9 @@ lemma Edg.cons {E : List (ℕ × ℕ)} {n n' a b : ℕ} {l l' : ℕ → ℕ} (h 
             rw [← Bool.not_eq_true, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq]
             exact fun hh => ne2 ⟨hh.1.2, hh.2⟩
           unfold Search.wt
-          simp only [e0, cond_false]
+          simp only [e0, Bool.cond_false]
           rfl
-        rw [e1, om, if_neg (fun hh => ne' hh.2)]
+        rw [e1, om, ite_eq_right (fun hh => ne' hh.2)]
       · simp [Search.wt, om, hbat]
     · rw [old he]; exact h.wt e he
   · intro i hi
@@ -431,7 +433,7 @@ lemma need_le (N : Net p bat bt A) {E : List (ℕ × ℕ)} {cls : List ℕ} {c :
             (if (img l e).2 = l i then 1 else 0)) := by
             refine sum_le_sum fun e _ => ?_
             by_cases hh : e.1 = i ∨ e.2 = i
-            · rw [if_pos hh]
+            · rw [ite_eq_left hh]
               have : (img l e).1 = l i ∨ (img l e).2 = l i := by
                 simp only [img, pr]
                 rcases hh with rfl | rfl <;> omega
@@ -473,7 +475,7 @@ lemma need_le (N : Net p bat bt A) {E : List (ℕ × ℕ)} {cls : List ℕ} {c :
             rw [sum_boole, Nat.cast_id]
             by_cases h : ∃ i < cls.length, cl cls i = x ∧ w = l i
             · obtain ⟨i, hi, hix, rfl⟩ := h
-              rw [if_pos (by rw [← hix, hL.res i hi])]
+              rw [ite_eq_left (by rw [← hix, hL.res i hi])]
               refine card_le_one.mpr fun a ha b hb => ?_
               simp only [mem_filter, mem_range] at ha hb
               exact hL.inj a ha.1 b hb.1 (ha.2.2.symm.trans hb.2.2)
@@ -538,10 +540,11 @@ lemma go_succ {K : ℕ} {f : ℕ → ℕ → List (ℕ × ℕ) → List ℕ → 
     cases a <;> simp_all
   have h1 : (cond chk (Nat.blt (Nat.mul 2 K) (need E cls c)) false) = true ↔
       (chk = true ∧ 2 * K < need E cls c) := by
-    have : Nat.blt (Nat.mul 2 K) (need E cls c) = true ↔ 2 * K < need E cls c := Nat.blt_eq ▸ Iff.rfl
+    have : Nat.blt (Nat.mul 2 K) (need E cls c) = true ↔ 2 * K < need E cls c :=
+      Nat.blt_eq ▸ Iff.rfl
     cases chk
     · simp
-    · simp only [cond_true, this, true_and]
+    · simp only [Bool.cond_true, this, true_and]
   have h3 : Nat.blt u cls.length = true ↔ u < cls.length := Nat.blt_eq ▸ Iff.rfl
   rw [go, hc _ true _ _ _ h1, hc _ true _ _ _ (beq_iff _ _), hc _ true _ _ _ h3]
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
@@ -902,7 +905,7 @@ theorem parts_sound [Fact p.Prime] (hp2 : p ≠ 2) (N : Net p bat bt A) {K : ℕ
   intro v u E cls c s hall
   have hlt : Nat.mod (hashE E (hashC cls 1)) M < M := Nat.mod_lt _ hM
   have := List.all_eq_true.mp hall _ (List.mem_range.mpr hlt)
-  simp only [(beq_iff _ _).mpr rfl, cond_true] at this
+  simp only [(beq_iff _ _).mpr rfl, Bool.cond_true] at this
   exact go_sound hp2 N hK _ (fun _ _ _ _ _ _ h => by simp at h) _ _ _ _ _ _ _ _ this
 
 end TileGcd.Level

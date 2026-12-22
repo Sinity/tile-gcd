@@ -152,15 +152,17 @@ def deg (E : List (Nat × Nat)) (i : Nat) : Nat :=
 /-- Number of ends that the levels of class `x` need at least. -/
 def needIn (E : List (Nat × Nat)) (x : Nat) : List Nat → Nat → Nat
   | [], _ => 0
-  | y :: cls, i => cond (Nat.beq y x) (Nat.add (mx 2 (deg E i)) (needIn E x cls (Nat.succ i))) (needIn E x cls (Nat.succ i))
+  | y :: cls, i => cond (Nat.beq y x)
+    (Nat.add (mx 2 (deg E i)) (needIn E x cls (Nat.succ i))) (needIn E x cls (Nat.succ i))
 
 def need (E : List (Nat × Nat)) (cls : List Nat) : Nat → Nat
   | 0 => 0
   | c + 1 => Nat.add (mx 3 (needIn E c cls 0)) (need E cls c)
 
 /-- Level `v` is being explored; its adjacency to the levels below `u` is
-settled. The number of ends is only checked again after a change (`chk`). The value `true` means that no level graph with at most `K` edges
-extends the given one. When the fuel runs out the value is taken from `f`. -/
+settled. The number of ends is only checked again after a change (`chk`). The value `true` means
+that no level graph with at most `K` edges extends the given one. When the fuel runs
+out the value is taken from `f`. -/
 def go (K : Nat) (bat : Bool)
     (f : Nat → Nat → List (Nat × Nat) → List Nat → Nat → Know → Bool) :
     Nat → Bool → Nat → Nat → List (Nat × Nat) → List Nat → Nat → Know → Bool
@@ -176,7 +178,8 @@ def go (K : Nat) (bat : Bool)
       (go K bat f k false v (u + 1) E cls c s &&
       cond (Nat.beq (cl cls v) (cl cls u)) true (go K bat f k true v (u + 1) ((v, u) :: E) cls c s))
       (((List.range (c + 1)).all fun x => cond (Nat.beq x (cl cls v)) true
-        (go K bat f k true v (cls.length + 1) ((v, cls.length) :: E) (cls ++ [x]) (mx c (x + 1)) s)) &&
+        (go K bat f k true v (cls.length + 1) ((v, cls.length) :: E) (cls ++ [x])
+          (mx c (x + 1)) s)) &&
       ((add s (flow bat (fun i => Nat.beq i v) (cl cls) E)).all fun s' =>
         clash c s' || go K bat f k false (v + 1) (v + 2) E cls c s'))))
 

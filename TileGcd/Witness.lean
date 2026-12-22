@@ -52,7 +52,8 @@ def corner_r11 (i : ℕ) : ℕ × ℕ :=
   if i = 16 then (25, 45) else
   (0, 0)
 
-theorem rect_r11 : Rect 69 61 sides_r11 (fun i => (corner_r11 i).1) (fun i => (corner_r11 i).2) := by
+theorem rect_r11 : Rect 69 61 sides_r11 (fun i => (corner_r11 i).1)
+    (fun i => (corner_r11 i).2) := by
   refine ⟨by decide, by decide, ?_, ?_, ?_, ?_⟩
   all_goals decide +kernel
 
@@ -82,7 +83,8 @@ theorem rect_r3 : Rect 781 680 sides_r3 (fun i => (corner_r3 i).1) (fun i => (co
   all_goals decide +kernel
 
 def sides_r5 : Finset ℕ :=
-  {158, 203, 26878, 27239, 27397, 27442, 15030, 12525, 5845, 6680, 11690, 3340, 8350, 835, 7515, 14550, 13095, 1455, 5335, 6305, 12125, 3880, 8245, 970, 7275}
+  {158, 203, 26878, 27239, 27397, 27442, 15030, 12525, 5845, 6680, 11690, 3340, 8350,
+    835, 7515, 14550, 13095, 1455, 5335, 6305, 12125, 3880, 8245, 970, 7275}
 
 def corner_r5 (i : ℕ) : ℕ × ℕ :=
   if i = 158 then (27239, 27397) else
@@ -112,7 +114,8 @@ def corner_r5 (i : ℕ) : ℕ × ℕ :=
   if i = 7275 then (46842, 74803) else
   (0, 0)
 
-theorem rect_r5 : Rect 54117 82078 sides_r5 (fun i => (corner_r5 i).1) (fun i => (corner_r5 i).2) := by
+theorem rect_r5 : Rect 54117 82078 sides_r5 (fun i => (corner_r5 i).1)
+    (fun i => (corner_r5 i).2) := by
   refine ⟨by decide, by decide, ?_, ?_, ?_, ?_⟩
   all_goals decide +kernel
 
@@ -167,7 +170,8 @@ def corner_s110 (i : ℕ) : ℕ × ℕ :=
   if i = 17 then (54, 93) else
   (0, 0)
 
-theorem rect_s110 : Rect 110 110 sides_s110 (fun i => (corner_s110 i).1) (fun i => (corner_s110 i).2) := by
+theorem rect_s110 : Rect 110 110 sides_s110 (fun i => (corner_s110 i).1)
+    (fun i => (corner_s110 i).2) := by
   refine ⟨by decide, by decide, ?_, ?_, ?_, ?_⟩
   all_goals decide +kernel
 

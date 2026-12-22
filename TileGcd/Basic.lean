@@ -108,12 +108,12 @@ theorem rowSum (h : Rect W H S x y) {q : ℕ} (hq : q < H) :
 
 private lemma count_all {a j b : ℕ} (h : a + j ≤ b) :
     (∑ p ∈ Ico a (a+j), if p < b then (1:ℕ) else 0) = j := by
-  rw [sum_congr rfl (fun p hp => if_pos (by have := mem_Ico.mp hp; omega))]
+  rw [sum_congr rfl (fun p hp => ite_eq_left (by have := mem_Ico.mp hp; omega))]
   simp
 
 private lemma count_none {a j b : ℕ} (h : b ≤ a) :
     (∑ p ∈ Ico a (a+j), if p < b then (1:ℕ) else 0) = 0 :=
-  sum_eq_zero fun p hp => if_neg (by have := mem_Ico.mp hp; omega)
+  sum_eq_zero fun p hp => ite_eq_right (by have := mem_Ico.mp hp; omega)
 
 /-- On a unit row through tile `i`, the tiles to its left have total side `x i`. -/
 theorem leftSum (h : Rect W H S x y) {i q : ℕ} (hi : i ∈ S) (hq : q ∈ seg y i) :

@@ -177,8 +177,8 @@ private lemma one_absurd (h : Rect W H S x y) {m a : ℕ} (hE : nonmult m S = {a
     have e1 := colMod h m hc
     have e2 := colMod h m (c := x a) (by omega)
     rw [hE, cut, sum_filter, sum_singleton] at e1 e2
-    rw [if_neg hout] at e1
-    rw [if_pos (mem_seg.mpr ⟨le_rfl, by omega⟩)] at e2
+    rw [ite_eq_right hout] at e1
+    rw [ite_eq_left (mem_seg.mpr ⟨le_rfl, by omega⟩)] at e2
     exact ha0 (e2.trans e1.symm)
   have keyy : ∀ c < H, c ∈ seg y a := by
     intro c hc
@@ -186,8 +186,8 @@ private lemma one_absurd (h : Rect W H S x y) {m a : ℕ} (hE : nonmult m S = {a
     have e1 := rowMod h m hc
     have e2 := rowMod h m (q := y a) (by omega)
     rw [hE, cut, sum_filter, sum_singleton] at e1 e2
-    rw [if_neg hout] at e1
-    rw [if_pos (mem_seg.mpr ⟨le_rfl, by omega⟩)] at e2
+    rw [ite_eq_right hout] at e1
+    rw [ite_eq_left (mem_seg.mpr ⟨le_rfl, by omega⟩)] at e2
     exact ha0 (e2.trans e1.symm)
   have hW := h.posW
   have hH := h.posH
@@ -212,28 +212,28 @@ private lemma axis2 {m n a b : ℕ} {z : ℕ → ℕ} {L : ZMod m} (hab : a ≠ 
     intro c hc c' hc' h1 h2 hiff
     have e1 := key c hc
     have e2 := key c' hc'
-    rw [if_pos h1] at e1
-    rw [if_neg h2] at e2
+    rw [ite_eq_left h1] at e1
+    rw [ite_eq_right h2] at e2
     by_cases hb : c ∈ seg z b
-    · rw [if_pos hb] at e1
-      rw [if_pos (hiff.mp hb)] at e2
+    · rw [ite_eq_left hb] at e1
+      rw [ite_eq_left (hiff.mp hb)] at e2
       exact ha0 (by linear_combination e1 - e2)
-    · rw [if_neg hb] at e1
-      rw [if_neg (fun h => hb (hiff.mpr h))] at e2
+    · rw [ite_eq_right hb] at e1
+      rw [ite_eq_right (fun h => hb (hiff.mpr h))] at e2
       exact ha0 (by linear_combination e1 - e2)
   have nsb : ∀ c < n, ∀ c' < n, c ∈ seg z b → c' ∉ seg z b →
       ¬ (c ∈ seg z a ↔ c' ∈ seg z a) := by
     intro c hc c' hc' h1 h2 hiff
     have e1 := key c hc
     have e2 := key c' hc'
-    rw [if_pos h1] at e1
-    rw [if_neg h2] at e2
+    rw [ite_eq_left h1] at e1
+    rw [ite_eq_right h2] at e2
     by_cases ha : c ∈ seg z a
-    · rw [if_pos ha] at e1
-      rw [if_pos (hiff.mp ha)] at e2
+    · rw [ite_eq_left ha] at e1
+      rw [ite_eq_left (hiff.mp ha)] at e2
       exact hb0 (by linear_combination e1 - e2)
-    · rw [if_neg ha] at e1
-      rw [if_neg (fun h => ha (hiff.mpr h))] at e2
+    · rw [ite_eq_right ha] at e1
+      rw [ite_eq_right (fun h => ha (hiff.mpr h))] at e2
       exact hb0 (by linear_combination e1 - e2)
   have P1 : 0 < z a → (z b + b = z a ∨ z b = z a) := by
     intro hpos

@@ -6,6 +6,8 @@ public import Mathlib.Algebra.GCDMonoid.Nat
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
 
@@ -27,10 +29,16 @@ divisor of the remaining sides, `S.gcd id`, can change. The main results:
   gcd, and a square of side 110 shows that eight deletions can;
 * in a primitive perfect squared square (gcd one) every odd prime fails to
   divide at least nine sides, so eight deletions can multiply the gcd only by a
-  power of two;
+  power of two, at most 64;
 * for the prime three the exact minimum is nine if three divides the side of the
   board and ten otherwise;
-* on rectangles, deleting two tiles never changes the gcd and three can.
+* on rectangles, deleting two tiles never changes the gcd and three can;
+* a prime that divides the side of a tiled square or of one tile, but not all sides, is less
+  than `2 ^ k`, where `k` counts the sides it does not divide. Here equal tiles are allowed;
+* a prime that divides the side of some tile of a rectangle, but neither side of the rectangle,
+  is less than `4 ^ k`.
+
+A dissection with real coordinates is a multiple of one in the grid model (`exists_rect`).
 -/
 
 namespace TileGcd
@@ -54,6 +62,20 @@ variable {W H : ℕ} {S : Finset ℕ} {x y : ℕ → ℕ}
 
 /-- The tile sides that are not multiples of `m`. -/
 def nonmult (m : ℕ) (S : Finset ℕ) : Finset ℕ := S.filter fun i => ¬ m ∣ i
+
+/-! ## Real coordinates -/
+
+/-- **Real dissections.** A dissection of a `W × H` rectangle into at least two squares with
+different real sides is, up to scaling, a dissection in the integer model. -/
+theorem exists_rect {W H : ℝ} {S : Finset ℝ} {x y : ℝ → ℝ}
+    (hW : 0 < W) (hH : 0 < H) (h2 : 2 ≤ S.card)
+    (fits : ∀ i ∈ S, 0 < i ∧ (0 ≤ x i ∧ x i + i ≤ W) ∧ (0 ≤ y i ∧ y i + i ≤ H))
+    (apart : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
+      x i + i ≤ x j ∨ x j + j ≤ x i ∨ y i + i ≤ y j ∨ y j + j ≤ y i)
+    (area : ∑ i ∈ S, i ^ 2 = W * H) :
+    ∃ (c : ℝ) (W' H' : ℕ) (S' : Finset ℕ) (x' y' : ℕ → ℕ), 0 < c ∧ W = c * W' ∧ H = c * H' ∧
+      S = S'.image (fun n : ℕ => c * n) ∧ Rect W' H' S' x' y' := by
+  sorry
 
 /-! ## Reduction to primitive dissections -/
 
@@ -141,6 +163,12 @@ theorem delete_eight {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D.car
     {p : ℕ} (pp : p.Prime) (hp2 : p ≠ 2) : ¬ p * S.gcd id ∣ (S \ D).gcd id := by
   sorry
 
+/-- Deleting at most eight tiles from a perfect squared square multiplies the gcd of the sides
+by one of `1, 2, 4, 8, 16, 32, 64`. -/
+theorem delete_eight_two_pow {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D.card ≤ 8) :
+    ∃ k ≤ 6, (S \ D).gcd id = 2 ^ k * S.gcd id := by
+  sorry
+
 /-- In a primitive perfect squared square of side `n`, at least nine sides are
 not divisible by three if `3 ∣ n`, and at least ten otherwise. -/
 theorem nine_ten {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) :
@@ -184,7 +212,75 @@ theorem five_nonmult_three (h : Rect W H S x y) (hg : S.gcd id = 1)
     (hWH : W * H % 3 = 2) : 5 ≤ (nonmult 3 S).card := by
   sorry
 
+/-- In a primitive perfect squared rectangle at least five sides are not multiples of three. -/
+theorem five_nonmult_of_three (h : Rect W H S x y) (hg : S.gcd id = 1) :
+    5 ≤ (nonmult 3 S).card := by
+  sorry
+
 end TileGcd
+
+/-! ## Large moduli, with equal tiles allowed -/
+
+namespace TileGcd.Repeated
+open Finset
+
+/-- A tiling of the `W × H` rectangle by squares with integer sides and
+corners. Tiles are indexed by `ι`; equal sides are allowed. -/
+structure SquareTiling {ι : Type*} [Fintype ι] (W H : ℕ) (s x y : ι → ℕ) : Prop where
+  posW : 0 < W
+  posH : 0 < H
+  fits : ∀ i, 0 < s i ∧ x i + s i ≤ W ∧ y i + s i ≤ H
+  apart : ∀ i j, i ≠ j →
+    x i + s i ≤ x j ∨ x j + s j ≤ x i ∨ y i + s i ≤ y j ∨ y j + s j ≤ y i
+  area : ∑ i, s i ^ 2 = W * H
+
+variable {ι : Type*} [Fintype ι] {W H : ℕ} {s x y : ι → ℕ}
+
+/-- The number of tiles whose side is not a multiple of `m`. -/
+def nonmult (m : ℕ) (s : ι → ℕ) : ℕ := (univ.filter fun i => ¬ m ∣ s i).card
+
+/-- **Moduli.** A rectangle is tiled by integer squares, and one of these
+holds: `m` divides `W`; `m` divides `H`; or `W ≡ H` modulo `m` and `m` divides
+the side of some tile. Then `m` divides `D * g`, with `g` the gcd of the sides
+and `0 < D ≤ choose k (k / 2)`, `k` the number of sides not divisible by `m`. -/
+theorem modulus_bound (h : SquareTiling W H s x y) {m : ℕ} (hm : 0 < m)
+    (hyp : m ∣ W ∨ m ∣ H ∨ (W ≡ H [MOD m] ∧ ∃ i, m ∣ s i)) :
+    ∃ D : ℕ, 0 < D ∧ D ≤ (nonmult m s).choose (nonmult m s / 2) ∧ m ∣ D * univ.gcd s := by
+  sorry
+
+/-- **Primes.** If a prime `p` divides `W` or `H`, or `W ≡ H` and `p` divides
+some side, and `p` does not divide all sides, then `p ≤ choose k (k / 2)`. -/
+theorem prime_le (h : SquareTiling W H s x y) {p : ℕ} (pp : p.Prime)
+    (hyp : p ∣ W ∨ p ∣ H ∨ (W ≡ H [MOD p] ∧ ∃ i, p ∣ s i)) (hn : ∃ i, ¬ p ∣ s i) :
+    p ≤ (nonmult p s).choose (nonmult p s / 2) := by
+  sorry
+
+/-- **Squares.** If a prime divides the side of the board or of some tile, but
+not of all tiles, then it is less than `2 ^ k`. -/
+theorem prime_lt_two_pow {n : ℕ} (h : SquareTiling n n s x y) {p : ℕ} (pp : p.Prime)
+    (hyp : p ∣ n ∨ ∃ i, p ∣ s i) (hn : ∃ i, ¬ p ∣ s i) : p < 2 ^ nonmult p s := by
+  sorry
+
+/-- **Deletion.** Delete a set `A` of tiles, not all, from a tiled square. The
+gcd of the sides is multiplied by at most `choose |A| (|A| / 2)`. -/
+theorem delete_factor_le [DecidableEq ι] {n : ℕ} (h : SquareTiling n n s x y) {A : Finset ι}
+    (hA : A ≠ univ) : ∃ D : ℕ, 0 < D ∧ D ≤ A.card.choose (A.card / 2) ∧
+      (univ \ A).gcd s ∣ D * univ.gcd s := by
+  sorry
+
+/-- **A prime that divides the side of some tile, but neither side of the rectangle**, is less
+than the square of a binomial coefficient. -/
+theorem prime_lt_sq (h : SquareTiling W H s x y) {p : ℕ} (pp : p.Prime) (hi : ∃ i, p ∣ s i)
+    (hW : ¬ p ∣ W) (hH : ¬ p ∣ H) :
+    p < (nonmult p s).choose (nonmult p s / 2) ^ 2 := by
+  sorry
+
+/-- The same bound as a power of four. -/
+theorem prime_lt_four_pow (h : SquareTiling W H s x y) {p : ℕ} (pp : p.Prime)
+    (hi : ∃ i, p ∣ s i) (hW : ¬ p ∣ W) (hH : ¬ p ∣ H) : p < 4 ^ nonmult p s := by
+  sorry
+
+end TileGcd.Repeated
 
 /-! ## Witnesses: explicit dissections -/
 
@@ -261,6 +357,36 @@ theorem witness_seven : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
 eleven. -/
 theorem witness_eleven : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
     Rect 69 61 S x y ∧ S.card = 9 ∧ S.gcd id = 1 ∧ (nonmult 11 S).card = 8 := by
+  sorry
+
+/-- The `195 × 141` rectangle of `nine_rect`, height by height. The table lists, for each height
+where one of the nine sides not divisible by three begins or ends, the sides that end there minus
+the sides that begin there. -/
+theorem level_sums : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 195 141 S x y ∧ nonmult 3 S = {1, 4, 5, 14, 19, 52, 56, 70, 71} ∧
+      (∀ i ∈ nonmult 3 S, y i ∈ [0, 52, 71, 72, 76, 85, 141] ∧
+        y i + i ∈ [0, 52, 71, 72, 76, 85, 141]) ∧
+      ∀ e ∈ [(0, -123), (52, 33), (71, 0), (72, -3), (76, 9), (85, -42), (141, (126 : ℤ))],
+        ∑ i ∈ nonmult 3 S, ((if y i + i = e.1 then (i : ℤ) else 0) -
+          if y i = e.1 then (i : ℤ) else 0) = e.2 := by
+  sorry
+
+/-- The square of side 1026 of `nine_deletions_change` contains the `195 × 141` rectangle, with
+its lower left corner at `(576, 885)`; the sides of the other sixteen tiles are multiples of
+three. -/
+theorem surrounded : ∃ (S T : Finset ℕ) (x y x' y' : ℕ → ℕ),
+    Rect 1026 1026 S x y ∧ Rect 195 141 T x' y' ∧ T ⊆ S ∧ (S \ T).card = 16 ∧
+      nonmult 3 T = {1, 4, 5, 14, 19, 52, 56, 70, 71} ∧ (∀ i ∈ S \ T, 3 ∣ i) ∧
+      ∀ i ∈ T, x i = 576 + x' i ∧ y i = 885 + y' i := by
+  sorry
+
+/-- Four witnesses in the square of side 110 of `eight_deletions_change`. The tile of side 27 is
+the largest odd tile, with its lower left corner at `(83, 50)`. The odd tiles of sides 21, 15, 23
+and 7 meet its first and last column and its first and last row. -/
+theorem four_witnesses : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 110 110 S x y ∧ S.card = 22 ∧ (∀ i ∈ S, ¬ 2 ∣ i → i ≤ 27) ∧ {27, 21, 15, 23, 7} ⊆ S ∧
+      x 27 = 83 ∧ y 27 = 50 ∧ (x 21 ≤ 83 ∧ 83 < x 21 + 21) ∧ (x 15 ≤ 109 ∧ 109 < x 15 + 15) ∧
+      (y 23 ≤ 50 ∧ 50 < y 23 + 23) ∧ (y 7 ≤ 76 ∧ 76 < y 7 + 7) := by
   sorry
 
 end TileGcd.Witness

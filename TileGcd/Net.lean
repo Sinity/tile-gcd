@@ -125,7 +125,7 @@ lemma red_dot [IsDomain R] {m : ℕ} (hm : (m : R) = 0) {t : ℕ → R}
       rw [hb]
       obtain ⟨D, hD, e⟩ := ih (nrm m (comb (coef q.2 q.1) (Int.neg (coef x q.1)) x q.2))
       refine ⟨D * ((coef q.2 q.1 : ℤ) : R), mul_ne_zero hD h1, ?_⟩
-      rw [cond_false, e, dot_nrm hm, dot_comb, h0]
+      rw [Bool.cond_false, e, dot_nrm hm, dot_comb, h0]
       ring
 
 /-- The rows hold at every point of `T` and their pivots do not vanish. -/
@@ -179,8 +179,8 @@ lemma dot_flow (bat : Bool) (P : ℕ → Bool) (f : ℕ → ℕ) (T : ℕ → R)
     generalize flow bat P f E = r
     generalize wt bat e = w
     cases P e.1 <;> cases P e.2 <;>
-      simp only [cond_true, cond_false, dot_bump, int_neg, Int.cast_neg, Bool.false_eq_true,
-        ite_true, ite_false] <;> ring
+      simp only [Bool.cond_true, Bool.cond_false, dot_bump, int_neg, Int.cast_neg,
+        Bool.false_eq_true, ite_true, ite_false] <;> ring
 
 end rows
 
@@ -270,7 +270,8 @@ theorem dead_sound {bat : Bool} {E : List (ℕ × ℕ)} {cls : List ℕ} {c : �
     (hl : ∀ x < c, dot l (flow bat (fun i => Nat.beq (cl cls i) x) id E) = 0)
     (hd : dead bat E cls c = true) :
     (∃ a < cls.length, ∃ b < a, l a = l b) ∨
-    ∃ e ∈ E, ∃ f ∈ E, e ≠ f ∧ (l e.1 - l e.2 = l f.1 - l f.2 ∨ l e.1 - l e.2 = -(l f.1 - l f.2)) := by
+    ∃ e ∈ E, ∃ f ∈ E, e ≠ f ∧
+      (l e.1 - l e.2 = l f.1 - l f.2 ∨ l e.1 - l e.2 = -(l f.1 - l f.2)) := by
   have hr : ∀ (xs : List ℕ) (rows : List (ℕ × List ℤ)), (∀ x ∈ xs, x < c) →
       Rows (fun t => t = l) rows → Rows (fun t => t = l) (realRows bat E cls xs rows) := by
     intro xs

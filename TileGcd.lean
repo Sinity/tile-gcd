@@ -15,6 +15,13 @@ public import TileGcd.Zero
 public import TileGcd.One
 public import TileGcd.Nine
 public import TileGcd.Sharp
+public import TileGcd.Real
+public import TileGcd.Figures
+public import TileGcd.Three
+public import TileGcd.Nonmultiples
+public import TileGcd.Eight
+public import TileGcd.Rectangle
+public import TileGcd.Catalogue
 
 @[expose] public section
 
@@ -71,3 +78,22 @@ public import TileGcd.Sharp
 #print axioms TileGcd.Witness.witness_five
 #print axioms TileGcd.Witness.witness_seven
 #print axioms TileGcd.Witness.witness_eleven
+#print axioms TileGcd.exists_rect
+#print axioms TileGcd.Witness.level_sums
+#print axioms TileGcd.Witness.surrounded
+#print axioms TileGcd.Witness.four_witnesses
+#print axioms TileGcd.Packed.rational
+#print axioms TileGcd.five_nonmult_of_three
+#print axioms TileGcd.delete_eight_two_pow
+#print axioms TileGcd.Repeated.modulus_bound
+#print axioms TileGcd.Repeated.prime_le
+#print axioms TileGcd.Repeated.prime_lt_two_pow
+#print axioms TileGcd.Repeated.delete_factor_le
+#print axioms TileGcd.Repeated.prime_lt_sq
+#print axioms TileGcd.Repeated.prime_lt_four_pow
+#print axioms TileGcd.Catalogue.five_dvd
+#print axioms TileGcd.Catalogue.five_not_dvd
+#print axioms TileGcd.Catalogue.seven_dvd
+#print axioms TileGcd.Catalogue.seven_not_dvd
+#print axioms TileGcd.Catalogue.eleven_dvd
+#print axioms TileGcd.Catalogue.eleven_not_dvd

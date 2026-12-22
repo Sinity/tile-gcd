@@ -51,8 +51,8 @@ theorem level_law (h : Rect W H S x y) (m v : ℕ) :
   rw [← potential h (fun t => if t = v then (1 : ZMod m) else 0), nonmult, sum_filter]
   refine sum_congr rfl fun i _ => ?_
   by_cases hd : m ∣ i
-  · rw [if_neg (not_not.mpr hd), (CharP.cast_eq_zero_iff (ZMod m) m i).mpr hd, zero_mul]
-  · rw [if_pos hd]
+  · rw [ite_eq_right (not_not.mpr hd), (CharP.cast_eq_zero_iff (ZMod m) m i).mpr hd, zero_mul]
+  · rw [ite_eq_left hd]
 
 /-- Law at a residue class. Over all heights in one residue class modulo `m`,
 the signed sides of the nonmultiples of `m` balance exactly, in the integers. -/
@@ -65,9 +65,9 @@ theorem class_law (h : Rect W H S x y) (m : ℕ) (ρ : ZMod m) :
   rw [← e, nonmult, sum_filter]
   refine sum_congr rfl fun i _ => ?_
   by_cases hd : m ∣ i
-  · rw [if_neg (not_not.mpr hd), Nat.cast_add, (CharP.cast_eq_zero_iff (ZMod m) m i).mpr hd,
+  · rw [ite_eq_right (not_not.mpr hd), Nat.cast_add, (CharP.cast_eq_zero_iff (ZMod m) m i).mpr hd,
       add_zero, sub_self, mul_zero]
-  · rw [if_pos hd]
+  · rw [ite_eq_left hd]
 
 /-- The edge of a tile. -/
 def edge (y : ℕ → ℕ) (i : ℕ) : ℕ × ℕ := (y i, y i + i)
@@ -89,8 +89,8 @@ lemma sum_edges {R : Type*} [CommRing R] (h : Rect W H S x y) {p : ℕ} (δ : �
   rw [← potential h δ, edges, sum_image (fun i _ j _ e => edge_inj y e), nonmult, sum_filter]
   refine sum_congr rfl fun i hi => ?_
   by_cases hd : p ∣ i
-  · rw [if_neg (not_not.mpr hd), h0 i hi hd]
-  · rw [if_pos hd]
+  · rw [ite_eq_right (not_not.mpr hd), h0 i hi hd]
+  · rw [ite_eq_left hd]
     simp [G, edge]
 
 lemma residue_eq {p i : ℕ} (hd : p ∣ i) (a : ℕ) : ((a + i : ℕ) : ZMod p) = a := by
@@ -117,7 +117,8 @@ theorem net_zero (h : Rect W H S x y) {p : ℕ} (hW : p ∣ W) (hH : p ∣ H) :
     exact cast_ne_zero hi (by linear_combination -hh)
   · intro v
     simp only [hom]
-    rw [sum_edges h _ (fun i _ hd => by rw [(CharP.cast_eq_zero_iff (ZMod p) p i).mpr hd, zero_mul]),
+    rw [sum_edges h _ (fun i _ hd => by rw [(CharP.cast_eq_zero_iff (ZMod p) p i).mpr hd,
+        zero_mul]),
       (CharP.cast_eq_zero_iff (ZMod p) p W).mpr hW, zero_mul]
   · intro ρ
     simp only [hom]
@@ -136,7 +137,7 @@ theorem net_one {n : ℕ} (h : Rect n n S x y) {p : ℕ} (hn : ¬ p ∣ n) (hlt 
     omega
   have hom : ∀ e ∈ edges p S y, om true (0, n) e = 1 := by
     intro e he
-    rw [om, if_neg]
+    rw [om, ite_eq_right]
     rintro ⟨-, rfl⟩
     exact hnot he
   have hbt : om true (0, n) (0, n) = -1 := by simp [om]
@@ -193,7 +194,8 @@ private lemma holds_init {p : ℕ} (hp2 : p ≠ 2) (T : (ℕ → ZMod p) → Pro
 /-- The first edge of the search. -/
 private lemma no_net {p : ℕ} (pp : p.Prime) (hp2 : p ≠ 2) {bat : Bool} {bt : ℕ × ℕ}
     {A : Finset (ℕ × ℕ)} (N : Net p bat bt A) {K : ℕ} (hK : A.card ≤ K)
-    {d M : ℕ} (hM : 0 < M) (hs : ∀ i < M, part K bat d M i = true) {e : ℕ × ℕ} (he : e ∈ A) (hb : bat = true → e = bt) : False := by
+    {d M : ℕ} (hM : 0 < M) (hs : ∀ i < M, part K bat d M i = true)
+    {e : ℕ × ℕ} (he : e ∈ A) (hb : bat = true → e = bt) : False := by
   have : Fact p.Prime := ⟨pp⟩
   have hlt := N.lt e he
   have hr := N.res e he

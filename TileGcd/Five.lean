@@ -287,11 +287,11 @@ private lemma dich {F : Type*} [CommRing F] {n C a b d e : ℕ} {z : ℕ → ℕ
     obtain ⟨c0, h0C, h0a, h0b⟩ := T
     have e0 : ρC + ρa + ρb = r := by
       have s := sec c0 (by omega)
-      rw [if_pos h0a, if_pos h0b, if_pos h0C] at s
+      rw [ite_eq_left h0a, ite_eq_left h0b, ite_eq_left h0C] at s
       split_ifs at s <;> first | omega | linear_combination s
     refine ⟨e0, fun c hc => ?_⟩
     have s := sec c (by omega)
-    rw [if_pos hc] at s
+    rw [ite_eq_left hc] at s
     split_ifs at s <;> first
       | omega
       | exact absurd (by linear_combination e0 - s) ha0
@@ -303,17 +303,17 @@ private lemma dich {F : Type*} [CommRing F] {n C a b d e : ℕ} {z : ℕ → ℕ
     have ea : ρa = r - ρC := by
       have s := sec ca (by omega)
       have := nT ca
-      rw [if_pos haa, if_pos hCa] at s
+      rw [ite_eq_left haa, ite_eq_left hCa] at s
       split_ifs at s <;> first | omega | linear_combination s
     have eb : ρb = r - ρC := by
       have s := sec cb (by omega)
       have := nT cb
-      rw [if_pos hbb, if_pos hCb] at s
+      rw [ite_eq_left hbb, ite_eq_left hCb] at s
       split_ifs at s <;> first | omega | linear_combination s
     refine ⟨ea, eb, fun c hc => ?_⟩
     have s := sec c (by omega)
     have := nT c
-    rw [if_pos hc] at s
+    rw [ite_eq_left hc] at s
     split_ifs at s <;> first
       | omega
       | exact absurd (by linear_combination s) hCr
@@ -331,7 +331,7 @@ private lemma mixed_key {F : Type*} [CommRing F] {n C u v w w' : ℕ} {z : ℕ �
     ∀ c < n, z u ≤ c ∧ c < z u + u → z v ≤ c ∧ c < z v + v := by
   intro c hc hu
   have s := sec c hc
-  rw [if_pos hu] at s
+  rw [ite_eq_left hu] at s
   split_ifs at s <;> first
     | omega
     | exact absurd (by linear_combination s) hr
@@ -352,7 +352,7 @@ private lemma eq_key {F : Type*} [CommRing F] {n C u v w w' : ℕ} {z : ℕ → 
     ∀ c < n, z u ≤ c ∧ c < z u + u → z v ≤ c ∧ c < z v + v := by
   intro c hc hu
   have t := sec c hc
-  rw [if_pos hu] at t
+  rw [ite_eq_left hu] at t
   split_ifs at t <;> first
     | omega
     | exact absurd (by linear_combination t) hs

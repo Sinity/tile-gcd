@@ -158,7 +158,7 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
     have mc : x i ∉ seg x c := by seg_out
     have md : x i ∉ seg x d := by seg_out
     have mi : x i ∈ seg x i := by seg_in
-    rw [if_pos xa, if_neg mb, if_neg mc, if_neg md, if_pos mi] at e
+    rw [ite_eq_left xa, ite_eq_right mb, ite_eq_right mc, ite_eq_right md, ite_eq_left mi] at e
     linear_combination e
   have eb : (b : ZMod m) = -i := by
     have e := col (x i + i - 1) (by omega)
@@ -166,7 +166,7 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
     have mc : x i + i - 1 ∉ seg x c := by seg_out
     have md : x i + i - 1 ∉ seg x d := by seg_out
     have mi : x i + i - 1 ∈ seg x i := by seg_in
-    rw [if_neg ma, if_pos xb, if_neg mc, if_neg md, if_pos mi] at e
+    rw [ite_eq_right ma, ite_eq_left xb, ite_eq_right mc, ite_eq_right md, ite_eq_left mi] at e
     linear_combination e
   have ec : (c : ZMod m) = -i := by
     have e := row (y i) (by omega)
@@ -174,7 +174,7 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
     have mb : y i ∉ seg y b := by seg_out
     have md : y i ∉ seg y d := by seg_out
     have mi : y i ∈ seg y i := by seg_in
-    rw [if_neg ma, if_neg mb, if_pos yc, if_neg md, if_pos mi] at e
+    rw [ite_eq_right ma, ite_eq_right mb, ite_eq_left yc, ite_eq_right md, ite_eq_left mi] at e
     linear_combination e
   have ed : (d : ZMod m) = -i := by
     have e := row (y i + i - 1) (by omega)
@@ -182,7 +182,7 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
     have mb : y i + i - 1 ∉ seg y b := by seg_out
     have mc : y i + i - 1 ∉ seg y c := by seg_out
     have mi : y i + i - 1 ∈ seg y i := by seg_in
-    rw [if_neg ma, if_neg mb, if_neg mc, if_pos yd, if_pos mi] at e
+    rw [ite_eq_right ma, ite_eq_right mb, ite_eq_right mc, ite_eq_left yd, ite_eq_left mi] at e
     linear_combination e
   -- the two horizontal partners do not overlap
   have dab : x a + a ≤ x b := by
@@ -193,7 +193,7 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
     have mc : x b ∉ seg x c := by seg_out
     have md : x b ∉ seg x d := by seg_out
     have mi : x b ∈ seg x i := by seg_in
-    rw [if_pos ma, if_pos mb, if_neg mc, if_neg md, if_pos mi] at e
+    rw [ite_eq_left ma, ite_eq_left mb, ite_eq_right mc, ite_eq_right md, ite_eq_left mi] at e
     exact i0 (by linear_combination -e + ea + eb)
   by_cases two : (2 : ZMod m) * i = 0
   · -- then `m = 2` and five odd tiles contradict the area modulo four
@@ -233,16 +233,16 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
       have hpc' := mem_seg.mp hpc
       have e := col p hp
       have hpi : p ∉ seg x i := by seg_out
-      rw [if_pos hpc, if_neg hpd, if_neg hpi] at e
+      rw [ite_eq_left hpc, ite_eq_right hpd, ite_eq_right hpi] at e
       by_cases hpa : p ∈ seg x a <;> by_cases hpb : p ∈ seg x b
       · have := mem_seg.mp hpa
         have := mem_seg.mp hpb
         omega
-      · rw [if_pos hpa, if_neg hpb] at e
+      · rw [ite_eq_left hpa, ite_eq_right hpb] at e
         exact two (by linear_combination -e + ea + ec)
-      · rw [if_neg hpa, if_pos hpb] at e
+      · rw [ite_eq_right hpa, ite_eq_left hpb] at e
         exact two (by linear_combination -e + eb + ec)
-      · rw [if_neg hpa, if_neg hpb] at e
+      · rw [ite_eq_right hpa, ite_eq_right hpb] at e
         exact i0 (by linear_combination -e + ec)
     have key' : ∀ p < W, p ∈ seg x d → p ∈ seg x c := by
       intro p hp hpd
@@ -250,16 +250,16 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
       have hpd' := mem_seg.mp hpd
       have e := col p hp
       have hpi : p ∉ seg x i := by seg_out
-      rw [if_neg hpc, if_pos hpd, if_neg hpi] at e
+      rw [ite_eq_right hpc, ite_eq_left hpd, ite_eq_right hpi] at e
       by_cases hpa : p ∈ seg x a <;> by_cases hpb : p ∈ seg x b
       · have := mem_seg.mp hpa
         have := mem_seg.mp hpb
         omega
-      · rw [if_pos hpa, if_neg hpb] at e
+      · rw [ite_eq_left hpa, ite_eq_right hpb] at e
         exact two (by linear_combination -e + ea + ed)
-      · rw [if_neg hpa, if_pos hpb] at e
+      · rw [ite_eq_right hpa, ite_eq_left hpb] at e
         exact two (by linear_combination -e + eb + ed)
-      · rw [if_neg hpa, if_neg hpb] at e
+      · rw [ite_eq_right hpa, ite_eq_right hpb] at e
         exact i0 (by linear_combination -e + ed)
     have k1 := mem_seg.mp (key (x c) (by omega) (mem_seg.mpr (by omega)))
     have k2 := mem_seg.mp (key (x c + c - 1) (by omega) (mem_seg.mpr (by omega)))

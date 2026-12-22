@@ -2,6 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "TileGcd",
   "theorem_names": [
+    "TileGcd.exists_rect",
     "TileGcd.scale",
     "TileGcd.transfer",
     "TileGcd.potential",
@@ -14,6 +15,7 @@
     "TileGcd.eight_nonmult_modulus",
     "TileGcd.delete_seven",
     "TileGcd.delete_eight",
+    "TileGcd.delete_eight_two_pow",
     "TileGcd.nine_ten",
     "TileGcd.three_nonmult",
     "TileGcd.delete_two",
@@ -21,6 +23,13 @@
     "TileGcd.six_nonmult_rect",
     "TileGcd.card_mod_three",
     "TileGcd.five_nonmult_three",
+    "TileGcd.five_nonmult_of_three",
+    "TileGcd.Repeated.modulus_bound",
+    "TileGcd.Repeated.prime_le",
+    "TileGcd.Repeated.prime_lt_two_pow",
+    "TileGcd.Repeated.delete_factor_le",
+    "TileGcd.Repeated.prime_lt_sq",
+    "TileGcd.Repeated.prime_lt_four_pow",
     "TileGcd.Witness.eight_deletions_change",
     "TileGcd.Witness.nine_deletions_change",
     "TileGcd.Witness.ten_deletions_change",
@@ -30,7 +39,10 @@
     "TileGcd.Witness.witness_three",
     "TileGcd.Witness.witness_five",
     "TileGcd.Witness.witness_seven",
-    "TileGcd.Witness.witness_eleven"
+    "TileGcd.Witness.witness_eleven",
+    "TileGcd.Witness.level_sums",
+    "TileGcd.Witness.surrounded",
+    "TileGcd.Witness.four_witnesses"
   ],
   "definition_names": [],
   "permitted_axioms": [
