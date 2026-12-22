@@ -2,11 +2,13 @@
 
 [Paper, version 4 (PDF)](paper/tile-gcd.pdf) · [Statements](Challenge.lean) · [Lean proofs](TileGcd/) · [Provenance](formalization.yaml) · [Computations](probes/)
 
+[Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/53a17a67-73b8-4acb-803c-6923b8fff7f6). The PDF in this repository has a newer layout and a shorter abstract. Its content is otherwise the same as that of the version on Hexagon and Diderot.
+
 Dissect a square into at least two squares of distinct integer sides, and let *g* be the gcd of the sides. **Deleting any seven tiles never changes *g*.** Eight deletions can, so seven is best possible.
 
-![The side-110 perfect squared square with its eight odd tiles shaded, and the side-316 square with its ten tiles not divisible by three shaded](paper/witnesses.svg)
+![The side-110 perfect squared square with its eight odd tiles in green, and the side-316 square with its ten tiles not divisible by three in green](paper/witnesses.svg)
 
-Left: Duijvestijn's square 110A of side 110 has gcd 1 and exactly eight odd sides; deleting them leaves gcd 2. Right: the square of side 316 has gcd 1 and exactly ten sides not divisible by 3; deleting them leaves gcd 3.
+The numbers are side lengths. Left: Duijvestijn's square 110A of side 110 has gcd 1 and exactly eight odd sides; deleting them leaves gcd 2. Right: the square of side 316 has gcd 1 and exactly ten sides not divisible by 3; deleting them leaves gcd 3.
 
 The reason is a bound for each prime. In a *primitive* perfect squared square (sides with gcd 1), every odd prime fails to divide at least **nine** sides, and at least eight sides are odd. For the prime 3 the exact minimum is nine if 3 divides the side of the board and ten otherwise.
 

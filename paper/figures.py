@@ -2,7 +2,9 @@
 
 Exact integer data only; the dissections are the ones checked in
 TileGcd/Witness.lean and TileGcd/Sharp.lean.
-Run: python3 paper/figures.py TIKZ_OUTPUT_DIR   (the SVG is written next to this file)
+Run: python3 paper/figures.py OUTPUT_DIR
+It writes fig-*.tex and a plain witnesses.svg. The witnesses.svg in this folder shows the
+same figure with the text converted to outlines.
 """
 import sys
 from pathlib import Path
@@ -38,11 +40,11 @@ def check(w, h, m, tiles):
 def body(w, h, m, tiles, u, minlabel):
     out = []
     for x, y, s in sorted(tiles, key=lambda t: t[2] % m != 0):
-        fill = "warm" if s % m else "paper"
+        fill = "jade" if s % m else "paper"
         out.append(f"\\filldraw[draw=white,fill={fill},line width=0.6pt] ({x},{y}) rectangle ++({s},{s});")
         if s * u >= minlabel:
-            col = "lacquer" if s % m else "muted"
-            fs = "\\footnotesize" if s * u >= 9 else "\\scriptsize" if s * u >= 5 else "\\tiny"
+            col = "white" if s % m else "muted"
+            fs = "\\bfseries\\footnotesize" if s * u >= 9 else "\\bfseries\\scriptsize" if s * u >= 5 else "\\bfseries\\tiny"
             out.append(f"\\node[inner sep=0pt,font=\\sffamily{fs},text={col}] at ({x + s / 2},{y + s / 2}) {{{s}}};")
     out.append(f"\\draw[ink,line width=0.7pt] (0,0) rectangle ({w},{h});")
     return out
@@ -54,6 +56,7 @@ def tikz(board, size_mm, minlabel=2.6):
                      + body(w, h, m, tiles, u, minlabel) + ["\\end{tikzpicture}"])
 
 CLASS = {0: "jade", 1: "lacquer", 2: "plum"}
+STYLE = {0: "solid", 1: "dash pattern=on 5pt off 2pt", 2: "dash pattern=on 1.2pt off 1.8pt"}
 
 def levels(board, size_mm):
     """The board, its level graph drawn as a ladder, and the signed sums."""
@@ -71,7 +74,7 @@ def levels(board, size_mm):
     for v in hs:
         c, y = CLASS[v % m], pos[v]
         out.append(f"\\draw[{c},line width=.35pt] ({size_mm + .4:.2f},{v * u:.3f}) -- ({x0 - 6.5:.2f},{y:.3f});")
-        out.append(f"\\draw[{c},line width=1pt] ({x0:.2f},{y:.3f}) -- ({x1:.2f},{y:.3f});")
+        out.append(f"\\draw[{c},{STYLE[v % m]},line width=1pt] ({x0:.2f},{y:.3f}) -- ({x1:.2f},{y:.3f});")
         out.append(f"\\node[fill=white,inner sep=1pt,anchor=east,font=\\sffamily\\scriptsize,text={c}] at ({x0 - .3:.2f},{y:.3f}) {{{v}}};")
         ups = sorted((s for _, y_, s in big if y_ + s == v), reverse=True)
         dns = sorted((s for _, y_, s in big if y_ == v), reverse=True)
@@ -105,14 +108,14 @@ def svg(panels, path, side=420, gap=44, pad=20):
         top = pad + side - h * k
         for x, y, s in tiles:
             px, py, a = ox + x * k, top + (h - y - s) * k, s * k
-            fill = "#F9E5D8" if s % m else "#F0F5F5"
+            fill = "#006F68" if s % m else "#F0F5F5"
             parts.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="{a:.1f}" height="{a:.1f}" '
                          f'fill="{fill}" stroke="#ffffff" stroke-width="1.2"/>')
             if a >= 11:
-                col = "#994925" if s % m else "#4B626B"
+                col = "#ffffff" if s % m else "#4B626B"
                 fs = 15 if a >= 34 else 10 if a >= 16 else 8
                 parts.append(f'<text x="{px + a/2:.1f}" y="{py + a/2 + fs*0.35:.1f}" '
-                             f'font-size="{fs}" text-anchor="middle" fill="{col}">{s}</text>')
+                             f'font-size="{fs}" font-weight="600" text-anchor="middle" fill="{col}">{s}</text>')
         parts.append(f'<rect x="{ox}" y="{top:.1f}" width="{w*k:.1f}" height="{h*k:.1f}" '
                      f'fill="none" stroke="#152B38" stroke-width="1.4"/>')
         ox += side + gap
@@ -125,8 +128,8 @@ if __name__ == "__main__":
         assert sum(s % b[2] != 0 for *_, s in b[3]) == k
     if len(sys.argv) > 1:  # TikZ snippets, inlined into tile-gcd.tex
         out = Path(sys.argv[1])
-        for name, text in (("bouwkamp", tikz(BOUWKAMP, 44)), ("s110", tikz(S110, 66)),
-                           ("s316", tikz(S316, 66)), ("levels", levels(R195, 58))):
+        for name, text in (("bouwkamp", tikz(BOUWKAMP, 44)), ("s110", tikz(S110, 54)),
+                           ("s316", tikz(S316, 54)), ("levels", levels(R195, 58))):
             (out / f"fig-{name}.tex").write_text(text + "\n")
-    svg([S110, S316], Path(__file__).resolve().parent / "witnesses.svg")
+        svg([S110, S316], out / "witnesses.svg")
     print("ok")

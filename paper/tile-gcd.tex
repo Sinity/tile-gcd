@@ -1,109 +1,157 @@
-% The tile gcd of perfect squared rectangles under deletion. Compile twice with pdfLaTeX.
-% Fonts: TeX Gyre Pagella (newpx), Source Sans Pro. No external figures or shell escape.
 \documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
 \usepackage[T1]{fontenc}
 \usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{newpxtext,newpxmath}
-% Select the T1 family directly. No LY1 encoding is required.
-\makeatletter
-\newcommand*{\SourceSansPro@scale}{0.94}
-\makeatother
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
 \renewcommand*{\sfdefault}{SourceSansPro-TLF}
 \usepackage{microtype}
 \usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
 \usepackage[unicode,hidelinks]{hyperref}
-
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
 \definecolor{ink}{HTML}{152B38}
 \definecolor{bodyink}{HTML}{17232B}
 \definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
 \definecolor{muted}{HTML}{4B626B}
 \definecolor{thinrule}{HTML}{B9CDCC}
-\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
-  pdfauthor={Sinity},pdftitle={The tile gcd of perfect squared rectangles under deletion},
-  pdfsubject={How many tiles of a perfect squared rectangle determine the gcd of the sides},
-  pdfkeywords={perfect squared rectangles, perfect squared squares, gcd, Lean, Mathlib}}
-\urlstyle{same}
-\definecolor{lacquer}{HTML}{994925}
-\definecolor{warm}{HTML}{F9E5D8}
-\definecolor{plum}{HTML}{6A4C93}
 \definecolor{sea}{HTML}{D9EFEB}
 \definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
 \definecolor{amber}{HTML}{FFF4DC}
-\newcommand{\pmark}{\hfill\textcolor{jade}{$\blacksquare$}}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4.2pt plus 1pt minus 1pt}
-\setlength{\emergencystretch}{1.5em}
-\setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}
-\setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
 \renewcommand{\baselinestretch}{1.04}
-\clubpenalty=10000
-\widowpenalty=10000
-\displaywidowpenalty=10000
-\brokenpenalty=7500
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
 \raggedbottom
+% --- small building blocks
 \newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
 \newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
 \newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\color{jade}\smallcapline{DISCRETE GEOMETRY}}
-\fancyhead[R]{\masthead{The tile gcd under deletion}}
-\fancyfoot[L]{\masthead{\hyperref[lean]{Lean verification}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[open]{Open questions}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}22 December 2026}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\@flinks\slashsep\@pdate}}
 \fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
-\renewcommand{\headrulewidth}{.4pt}
-\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
-\fancypagestyle{opening}{
-  \fancyhead[L]{\color{jade}\smallcapline{TILINGS}}
-  \fancyhead[R]{\masthead{Version 4\enspace\textcolor{thinrule}{/}\enspace 22 December 2026}}
-}
-
-\makeatletter
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
 \renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
   {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
-\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
-\makeatother
-\newcommand{\parttitle}[2]{%
-  \Needspace{7\baselineskip}\par\addvspace{16pt}%
-  \phantomsection\pdfbookmark[1]{#2}{sec:#1}%
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
   {\color{ink}\fontsize{18}{22}\selectfont\bfseries
   \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
-  \nobreak\vspace{1.5pt}\nobreak}
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
 \newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
   \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
-
-\newcommand{\Z}{\mathbb Z}
-\newcommand{\N}{\mathbb N}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+\makeatother
+\hypersetup{pdftitle={The tile gcd of perfect squared rectangles under deletion},pdfsubject={How many tiles of a perfect squared rectangle determine the gcd of the sides},pdfkeywords={perfect squared rectangles, perfect squared squares, gcd, Lean, Mathlib}}
+\field{TILINGS}\version{Version 4}\paperdate{22 December 2026}
+\shorttitle{The tile gcd under deletion}
+\footlinks{\hyperref[lean]{Lean verification}\slashsep\hyperref[open]{Open questions}}
 \newcommand{\nm}{\operatorname{nm}}
-\newcommand{\lean}[1]{\leavevmode{\color{jade}\ttfamily\detokenize{#1}}}
-\newcommand{\stitle}[2]{\parttitle{#1}{#2}}
-\newcommand{\captext}[2]{\par\vspace{3pt}{\small\sffamily\color{muted}\textcolor{jade}{\bfseries #1}\enspace #2\par}\vspace{3pt}}
-\newcommand{\lead}[1]{\par\noindent{\color{ink}\bfseries #1}\enspace}
-% Kernel-checked statement: number, Lean name.
-\newcommand{\thm}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Theorem #1}\enspace{\small(\lean{#2})}\enspace\itshape}
-\newcommand{\cthm}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Conditional theorem #1}\enspace{\small(\lean{#2})}\enspace\itshape}
-\newcommand{\lem}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Lemma #1}\enspace{\small(\lean{#2})}\enspace\itshape}
-\newcommand{\upr}{\upshape\par}
-\newcommand{\pf}{\par\noindent{\color{muted}\sffamily\bfseries Proof.}\enspace}
-\newcommand{\claim}[1]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{lacquer}\bfseries #1}\enspace\itshape}
-\renewcommand{\cite}[2][]{\textcolor{jade}{[#2\if\relax\detokenize{#1}\relax\else, #1\fi]}}
-
 \begin{document}
-\color{bodyink}
-\thispagestyle{opening}
-\pdfbookmark[0]{The tile gcd of perfect squared rectangles under deletion}{title}
-{\fontsize{28}{33}\selectfont\bfseries\color{ink}The tile gcd of perfect squared\\[-1pt]rectangles under deletion\par}
-\vspace{6pt}
-{\large Sinity\par}
-{\color{muted}\small Directed by Sinity. AI systems developed the proofs, the Lean formalization, the computations and the text. No human mathematical review.\par}
-\vspace{8pt}
-\hairline
-\vspace{9pt}
-
+\papertitle[27]{The tile gcd of perfect squared\\rectangles under deletion}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
 {\small
 \lead{Abstract.}
 A perfect squared square is a square dissected into at least two squares of
@@ -113,17 +161,10 @@ square of side $110$ has eight tiles whose deletion changes the gcd from $1$ to 
 Behind this is a bound for each prime. If the sides have gcd one, then every odd
 prime fails to divide at least nine of them; for the prime $3$ the exact minimum is
 nine when $3$ divides the side of the board and ten otherwise. Hence eight deletions
-can multiply the gcd only by a power of two. The proof looks at one axis only: the
-heights at which tiles begin and end are the vertices of a graph, the tiles not
-divisible by $p$ are its edges, and the signed sides balance at every height modulo
-$p$ and over every residue class of heights exactly. A finite search shows that no
-such graph has eight or fewer tiles. For rectangles, two deletions never change the
-gcd and three can. All theorems and examples are verified, in the integer grid model, in
-Lean~4 with Mathlib, including the search.\par}
-
-\vspace{4pt}
-{\small\color{muted}\textbf{MSC 2020:} 52C20 (primary); 05B45, 11A05, 68V15.\quad
-\textbf{Keywords:} perfect squared square, perfect squared rectangle, greatest common divisor, Lean, Mathlib.\par}
+can multiply the gcd only by a power of two.
+For rectangles, two deletions never change the
+gcd and three can. All theorems and examples are verified in the integer grid model in
+Lean~4 with Mathlib, including a finite search in the proof.\par}
 
 \stitle{1}{Introduction}
 
@@ -139,15 +180,110 @@ Suppose somebody removes a few tiles from the list of sides and tells us the gcd
 the rest. Is it still the gcd of the whole list? For an arbitrary list of numbers one
 missing entry can change the answer. In a perfect squared square, it takes eight.
 
-\thm{1.1}{delete_seven}
-Deleting at most seven tiles from a perfect squared square never changes the gcd of
-the sides.\upr
+\thmbox{THEOREM 1.1}{Deleting at most seven tiles from a perfect squared square never changes the gcd of the
+sides.\leanend{delete_seven}}
+
+\begin{center}
+\begin{tikzpicture}[x=0.49091mm,y=0.49091mm]
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,0) rectangle ++(60,60);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (30.0,30.0) {60};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (60,0) rectangle ++(50,50);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (85.0,25.0) {50};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,60) rectangle ++(24,24);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (12.0,72.0) {24};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (24,60) rectangle ++(22,22);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (35.0,71.0) {22};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (46,60) rectangle ++(14,14);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (53.0,67.0) {14};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (67,73) rectangle ++(16,16);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (75.0,81.0) {16};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (46,74) rectangle ++(8,8);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (50.0,78.0) {8};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (54,74) rectangle ++(6,6);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (57.0,77.0) {6};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (83,77) rectangle ++(12,12);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (89.0,83.0) {12};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (24,82) rectangle ++(2,2);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (26,82) rectangle ++(28,28);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (40.0,96.0) {28};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,84) rectangle ++(26,26);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (13.0,97.0) {26};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (67,89) rectangle ++(4,4);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (92,92) rectangle ++(18,18);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (101.0,101.0) {18};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (60,50) rectangle ++(23,23);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (71.5,61.5) {23};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (83,50) rectangle ++(27,27);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (96.5,63.5) {27};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (60,73) rectangle ++(7,7);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=white] at (63.5,76.5) {7};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (95,77) rectangle ++(15,15);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (102.5,84.5) {15};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (54,80) rectangle ++(13,13);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (60.5,86.5) {13};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (71,89) rectangle ++(21,21);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (81.5,99.5) {21};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (92,89) rectangle ++(3,3);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (54,93) rectangle ++(17,17);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (62.5,101.5) {17};
+\draw[ink,line width=0.7pt] (0,0) rectangle (110,110);
+\end{tikzpicture}\hspace{12mm}\begin{tikzpicture}[x=0.17089mm,y=0.17089mm]
+\filldraw[draw=white,fill=paper,line width=0.6pt] (172,0) rectangle ++(144,144);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (244.0,72.0) {144};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,172) rectangle ++(78,78);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (39.0,211.0) {78};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (78,172) rectangle ++(57,57);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (106.5,200.5) {57};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (135,209) rectangle ++(36,36);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (153.0,227.0) {36};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (223,223) rectangle ++(93,93);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (269.5,269.5) {93};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (78,229) rectangle ++(33,33);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (94.5,245.5) {33};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (111,229) rectangle ++(24,24);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (123.0,241.0) {24};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,250) rectangle ++(66,66);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (33.0,283.0) {66};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (66,250) rectangle ++(12,12);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (111,253) rectangle ++(9,9);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (120,253) rectangle ++(15,15);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (168,258) rectangle ++(3,3);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (66,262) rectangle ++(54,54);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (93.0,289.0) {54};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (120,268) rectangle ++(48,48);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (144.0,292.0) {48};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (0,0) rectangle ++(172,172);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (86.0,86.0) {172};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (172,144) rectangle ++(65,65);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (204.5,176.5) {65};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (237,144) rectangle ++(79,79);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (276.5,183.5) {79};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (135,172) rectangle ++(37,37);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (153.5,190.5) {37};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (171,209) rectangle ++(52,52);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (197.0,235.0) {52};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (223,209) rectangle ++(14,14);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (135,245) rectangle ++(23,23);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=white] at (146.5,256.5) {23};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (158,245) rectangle ++(13,13);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (158,258) rectangle ++(10,10);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (168,261) rectangle ++(55,55);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (195.5,288.5) {55};
+\draw[ink,line width=0.7pt] (0,0) rectangle (316,316);
+\end{tikzpicture}
+\end{center}
+\vspace{-4pt}
+\figcaption{1}{Left: Duijvestijn's perfect squared square 110A of side $110$ and order $22$ \cite{1,7}. Its
+eight odd tiles are green; the others are all even. Right: the perfect squared
+square of side $316$ and order $24$, number 316A in \cite{1}. Its ten tiles not
+divisible by $3$ are green; the other fourteen are all multiples of $3$. The green tiles without a label have side $3$ on the left and sides $10$, $13$, $14$ on the right. Both
+green sets are as small as Theorems~1.3 and~1.5 allow.}
 
 \thm{1.2}{Witness.eight_deletions_change}
 Duijvestijn's perfect squared square 110A, of side $110$ and order $22$, is primitive.
 It has exactly eight odd tiles, and deleting them leaves sides with gcd $2$.\upr
 
-The question is really about one prime at a time. For a set $S$ of sides and an
+The question is about one prime at a time. For a set $S$ of sides and an
 integer $m\ge2$ write
 \[
 \nm_m(S)=\{\,i\in S: m\nmid i\,\}
@@ -171,106 +307,6 @@ multiply the gcd only by a power of two.\upr
 In a primitive perfect squared square of side $n$, at least nine sides are not
 divisible by $3$ if $3\mid n$, and at least ten if $3\nmid n$. Both bounds are
 attained, on squares of side $1026$ and $316$.\upr
-
-\begin{center}
-\begin{tikzpicture}[x=0.60000mm,y=0.60000mm]
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,0) rectangle ++(60,60);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (30.0,30.0) {60};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (60,0) rectangle ++(50,50);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (85.0,25.0) {50};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,60) rectangle ++(24,24);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (12.0,72.0) {24};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (24,60) rectangle ++(22,22);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (35.0,71.0) {22};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (46,60) rectangle ++(14,14);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (53.0,67.0) {14};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (67,73) rectangle ++(16,16);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (75.0,81.0) {16};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (46,74) rectangle ++(8,8);
-\node[inner sep=0pt,font=\sffamily\tiny,text=muted] at (50.0,78.0) {8};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (54,74) rectangle ++(6,6);
-\node[inner sep=0pt,font=\sffamily\tiny,text=muted] at (57.0,77.0) {6};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (83,77) rectangle ++(12,12);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (89.0,83.0) {12};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (24,82) rectangle ++(2,2);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (26,82) rectangle ++(28,28);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (40.0,96.0) {28};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,84) rectangle ++(26,26);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (13.0,97.0) {26};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (67,89) rectangle ++(4,4);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (92,92) rectangle ++(18,18);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (101.0,101.0) {18};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (60,50) rectangle ++(23,23);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (71.5,61.5) {23};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (83,50) rectangle ++(27,27);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (96.5,63.5) {27};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (60,73) rectangle ++(7,7);
-\node[inner sep=0pt,font=\sffamily\tiny,text=lacquer] at (63.5,76.5) {7};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (95,77) rectangle ++(15,15);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (102.5,84.5) {15};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (54,80) rectangle ++(13,13);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=lacquer] at (60.5,86.5) {13};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (71,89) rectangle ++(21,21);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (81.5,99.5) {21};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (92,89) rectangle ++(3,3);
-\filldraw[draw=white,fill=warm,line width=0.6pt] (54,93) rectangle ++(17,17);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (62.5,101.5) {17};
-\draw[ink,line width=0.7pt] (0,0) rectangle (110,110);
-\end{tikzpicture}
-\hspace{9mm}
-\begin{tikzpicture}[x=0.20886mm,y=0.20886mm]
-\filldraw[draw=white,fill=paper,line width=0.6pt] (172,0) rectangle ++(144,144);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (244.0,72.0) {144};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,172) rectangle ++(78,78);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (39.0,211.0) {78};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (78,172) rectangle ++(57,57);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (106.5,200.5) {57};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (135,209) rectangle ++(36,36);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (153.0,227.0) {36};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (223,223) rectangle ++(93,93);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (269.5,269.5) {93};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (78,229) rectangle ++(33,33);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (94.5,245.5) {33};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (111,229) rectangle ++(24,24);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (123.0,241.0) {24};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,250) rectangle ++(66,66);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (33.0,283.0) {66};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (66,250) rectangle ++(12,12);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (111,253) rectangle ++(9,9);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (120,253) rectangle ++(15,15);
-\node[inner sep=0pt,font=\sffamily\tiny,text=muted] at (127.5,260.5) {15};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (168,258) rectangle ++(3,3);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (66,262) rectangle ++(54,54);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (93.0,289.0) {54};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (120,268) rectangle ++(48,48);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (144.0,292.0) {48};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (0,0) rectangle ++(172,172);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (86.0,86.0) {172};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (172,144) rectangle ++(65,65);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (204.5,176.5) {65};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (237,144) rectangle ++(79,79);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (276.5,183.5) {79};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (135,172) rectangle ++(37,37);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=lacquer] at (153.5,190.5) {37};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (171,209) rectangle ++(52,52);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (197.0,235.0) {52};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (223,209) rectangle ++(14,14);
-\node[inner sep=0pt,font=\sffamily\tiny,text=lacquer] at (230.0,216.0) {14};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (135,245) rectangle ++(23,23);
-\node[inner sep=0pt,font=\sffamily\tiny,text=lacquer] at (146.5,256.5) {23};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (158,245) rectangle ++(13,13);
-\node[inner sep=0pt,font=\sffamily\tiny,text=lacquer] at (164.5,251.5) {13};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (158,258) rectangle ++(10,10);
-\filldraw[draw=white,fill=warm,line width=0.6pt] (168,261) rectangle ++(55,55);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (195.5,288.5) {55};
-\draw[ink,line width=0.7pt] (0,0) rectangle (316,316);
-\end{tikzpicture}
-\end{center}
-\captext{Figure 1.}{Left: Duijvestijn's perfect squared square 110A of side $110$ and order $22$ \cite{1,7}. Its
-eight odd tiles are shaded; the others are all even. Right: the perfect squared
-square of side $316$ and order $24$, number 316A in \cite{1}. Its ten tiles not
-divisible by $3$ are shaded; the other fourteen are all multiples of $3$. Both
-shaded sets are as small as Theorems~1.3 and~1.5 allow.}
 
 The bound for the prime $2$ is from our earlier paper \cite{6}. The bound for odd
 primes is new here; it replaces the bound six of the previous version of this paper
@@ -359,58 +395,58 @@ exactly, although the multiples of $m$ have been dropped.
 \begin{tikzpicture}[x=1mm,y=1mm]
 \begin{scope}[x=0.29744mm,y=0.29744mm]
 \filldraw[draw=white,fill=paper,line width=0.6pt] (71,0) rectangle ++(72,72);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (107.0,36.0) {72};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (107.0,36.0) {72};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (162,52) rectangle ++(33,33);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (178.5,68.5) {33};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (178.5,68.5) {33};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (70,72) rectangle ++(69,69);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (104.5,106.5) {69};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (104.5,106.5) {69};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (139,76) rectangle ++(9,9);
-\node[inner sep=0pt,font=\sffamily\tiny,text=muted] at (143.5,80.5) {9};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (0,0) rectangle ++(71,71);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (35.5,35.5) {71};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (143,0) rectangle ++(52,52);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (169.0,26.0) {52};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (143,52) rectangle ++(19,19);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=lacquer] at (152.5,61.5) {19};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (0,71) rectangle ++(70,70);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (35.0,106.0) {70};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (70,71) rectangle ++(1,1);
-\filldraw[draw=white,fill=warm,line width=0.6pt] (143,71) rectangle ++(5,5);
-\filldraw[draw=white,fill=warm,line width=0.6pt] (148,71) rectangle ++(14,14);
-\node[inner sep=0pt,font=\sffamily\tiny,text=lacquer] at (155.0,78.0) {14};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (139,72) rectangle ++(4,4);
-\filldraw[draw=white,fill=warm,line width=0.6pt] (139,85) rectangle ++(56,56);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (167.0,113.0) {56};
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (143.5,80.5) {9};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (0,0) rectangle ++(71,71);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (35.5,35.5) {71};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (143,0) rectangle ++(52,52);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (169.0,26.0) {52};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (143,52) rectangle ++(19,19);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (152.5,61.5) {19};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (0,71) rectangle ++(70,70);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (35.0,106.0) {70};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (70,71) rectangle ++(1,1);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (143,71) rectangle ++(5,5);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (148,71) rectangle ++(14,14);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=white] at (155.0,78.0) {14};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (139,72) rectangle ++(4,4);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (139,85) rectangle ++(56,56);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (167.0,113.0) {56};
 \draw[ink,line width=0.7pt] (0,0) rectangle (195,141);
 \end{scope}
 \node[anchor=south east,font=\sffamily\scriptsize,text=muted] at (66.70,43.94) {height};
 \node[anchor=south west,font=\sffamily\scriptsize,text=muted] at (114.00,43.94) {signed sum at this height};
 \draw[jade,line width=.35pt] (58.40,0.000) -- (60.50,0.000);
-\draw[jade,line width=1pt] (67.00,0.000) -- (113.00,0.000);
+\draw[jade,solid,line width=1pt] (67.00,0.000) -- (113.00,0.000);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=jade] at (66.70,0.000) {0};
 \node[anchor=west,font=\scriptsize,text=jade] at (114.00,0.000) {$-71-52=-123$};
 \draw[lacquer,line width=.35pt] (58.40,15.467) -- (60.50,6.990);
-\draw[lacquer,line width=1pt] (67.00,6.990) -- (113.00,6.990);
+\draw[lacquer,dash pattern=on 5pt off 2pt,line width=1pt] (67.00,6.990) -- (113.00,6.990);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=lacquer] at (66.70,6.990) {52};
 \node[anchor=west,font=\scriptsize,text=lacquer] at (114.00,6.990) {$52-19=33$};
 \draw[plum,line width=.35pt] (58.40,21.118) -- (60.50,13.979);
-\draw[plum,line width=1pt] (67.00,13.979) -- (113.00,13.979);
+\draw[plum,dash pattern=on 1.2pt off 1.8pt,line width=1pt] (67.00,13.979) -- (113.00,13.979);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=plum] at (66.70,13.979) {71};
 \node[anchor=west,font=\scriptsize,text=plum] at (114.00,13.979) {$71+19-70-14-5-1=0$};
 \draw[jade,line width=.35pt] (58.40,21.415) -- (60.50,20.969);
-\draw[jade,line width=1pt] (67.00,20.969) -- (113.00,20.969);
+\draw[jade,solid,line width=1pt] (67.00,20.969) -- (113.00,20.969);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=jade] at (66.70,20.969) {72};
 \node[anchor=west,font=\scriptsize,text=jade] at (114.00,20.969) {$1-4=-3$};
 \draw[lacquer,line width=.35pt] (58.40,22.605) -- (60.50,27.959);
-\draw[lacquer,line width=1pt] (67.00,27.959) -- (113.00,27.959);
+\draw[lacquer,dash pattern=on 5pt off 2pt,line width=1pt] (67.00,27.959) -- (113.00,27.959);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=lacquer] at (66.70,27.959) {76};
 \node[anchor=west,font=\scriptsize,text=lacquer] at (114.00,27.959) {$5+4=9$};
 \draw[lacquer,line width=.35pt] (58.40,25.282) -- (60.50,34.949);
-\draw[lacquer,line width=1pt] (67.00,34.949) -- (113.00,34.949);
+\draw[lacquer,dash pattern=on 5pt off 2pt,line width=1pt] (67.00,34.949) -- (113.00,34.949);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=lacquer] at (66.70,34.949) {85};
 \node[anchor=west,font=\scriptsize,text=lacquer] at (114.00,34.949) {$14-56=-42$};
 \draw[jade,line width=.35pt] (58.40,41.938) -- (60.50,41.938);
-\draw[jade,line width=1pt] (67.00,41.938) -- (113.00,41.938);
+\draw[jade,solid,line width=1pt] (67.00,41.938) -- (113.00,41.938);
 \node[fill=white,inner sep=1pt,anchor=east,font=\sffamily\scriptsize,text=jade] at (66.70,41.938) {141};
 \node[anchor=west,font=\scriptsize,text=jade] at (114.00,41.938) {$70+56=126$};
 \draw[ink,line width=.8pt] (69.56,0.000) -- (69.56,13.979);
@@ -442,14 +478,14 @@ exactly, although the multiples of $m$ have been dropped.
 \node[fill=white,inner sep=.8pt,font=\sffamily\scriptsize,text=ink] at (110.44,38.444) {56};
 \end{tikzpicture}
 \end{center}
-\captext{Figure 2.}{The two laws at work for $m=3$. Left: the $195\times141$ rectangle that
+\figcaption{2}{The two laws at work for $m=3$. Left: the $195\times141$ rectangle that
 sits inside the perfect squared square of side $1026$. Its nine tiles not divisible by
-$3$ are shaded; the small ones without a label have sides $1$, $4$ and $5$. Middle: the
-heights where shaded tiles begin or end, spread out evenly, with one vertical edge for
-each shaded tile; dots mark its two ends. Right: the signed sides at each height, tops
-positive and bottoms negative. Every sum is a multiple of $3$. The colour is the residue
-of the height modulo $3$. Class $0$ (heights $0,72,141$) has total $-123-3+126=0$, class $1$
-(heights $52,76,85$) has total $33+9-42=0$, and class $2$ (height $71$) has total $0$.}
+$3$ are green; the small ones without a label have sides $1$, $4$ and $5$. Middle: the
+heights where green tiles begin or end, spread out evenly, with one vertical edge for
+each green tile; dots mark its two ends. Right: the signed sides at each height, tops
+positive and bottoms negative. Every sum is a multiple of $3$. The colour and the dashing of a line
+show the residue of the height modulo $3$. Class $0$ (solid; heights $0,72,141$) has total $-123-3+126=0$, class $1$
+(dashed; heights $52,76,85$) has total $33+9-42=0$, and class $2$ (dotted; height $71$) has total $0$.}
 
 \stitle{4}{Level graphs}
 
@@ -534,7 +570,7 @@ then $a'$ is not on it.
 \node[anchor=north,text=muted,align=center] at (75,-5) {board edge $ab$ (dashed):\\[-1pt] $a'=b'$};
 \end{tikzpicture}
 \end{center}
-\captext{Figure 3.}{The only candidate with four edges. Below each graph is what the law of
+\figcaption{3}{The only candidate with four edges. Below each graph is what the law of
 the class $\{a,a'\}$ says over the integers. On the left it gives $a-b=b'-a'$, two edges of
 equal length; on the right two heights coincide.}
 
@@ -628,35 +664,35 @@ $1$, $129$ and $131$. Deleting them leaves gcd $2$.\upr
 \begin{minipage}{50mm}\centering
 \begin{tikzpicture}[x=0.16858mm,y=0.16858mm]
 \filldraw[draw=white,fill=paper,line width=0.6pt] (0,131) rectangle ++(130,130);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (65.0,196.0) {130};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (65.0,196.0) {130};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (131,0) rectangle ++(72,72);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (167.0,36.0) {72};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (167.0,36.0) {72};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (131,72) rectangle ++(60,60);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (161.0,102.0) {60};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (161.0,102.0) {60};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (191,72) rectangle ++(28,28);
-\node[inner sep=0pt,font=\sffamily\tiny,text=muted] at (205.0,86.0) {28};
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (205.0,86.0) {28};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (191,100) rectangle ++(32,32);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (207.0,116.0) {32};
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (207.0,116.0) {32};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (203,0) rectangle ++(56,56);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=muted] at (231.0,28.0) {56};
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (231.0,28.0) {56};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (203,56) rectangle ++(16,16);
-\node[inner sep=0pt,font=\sffamily\tiny,text=muted] at (211.0,64.0) {16};
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (211.0,64.0) {16};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (219,56) rectangle ++(40,40);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (239.0,76.0) {40};
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (239.0,76.0) {40};
 \filldraw[draw=white,fill=paper,line width=0.6pt] (219,96) rectangle ++(4,4);
 \filldraw[draw=white,fill=paper,line width=0.6pt] (223,96) rectangle ++(36,36);
-\node[inner sep=0pt,font=\sffamily\scriptsize,text=muted] at (241.0,114.0) {36};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (0,0) rectangle ++(131,131);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (65.5,65.5) {131};
-\filldraw[draw=white,fill=warm,line width=0.6pt] (130,131) rectangle ++(1,1);
-\filldraw[draw=white,fill=warm,line width=0.6pt] (130,132) rectangle ++(129,129);
-\node[inner sep=0pt,font=\sffamily\footnotesize,text=lacquer] at (194.5,196.5) {129};
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (241.0,114.0) {36};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (0,0) rectangle ++(131,131);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (65.5,65.5) {131};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (130,131) rectangle ++(1,1);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (130,132) rectangle ++(129,129);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (194.5,196.5) {129};
 \draw[ink,line width=0.7pt] (0,0) rectangle (259,261);
 \end{tikzpicture}
 \end{minipage}\hspace{6mm}
 \begin{minipage}{80mm}
-{\small\sffamily\color{muted}\textcolor{jade}{\bfseries Figure 4.}\enspace Bouwkamp's rectangle of order
-$13$, with its odd tiles shaded. The tile of side $1$ lies between the two large ones. It
+{\small\bd{Figure 4.}\enspace Bouwkamp's rectangle of order
+$13$, with its odd tiles in green. The tile of side $1$ lies between the two large ones. It
 contradicts Lemma~6 of \cite{9}, which says that a set of sides with exactly three odd
 members cannot tile any rectangle.\par}
 \end{minipage}
@@ -664,7 +700,7 @@ members cannot tile any rectangle.\par}
 
 Between these extremes the answer depends on the two sides modulo $p$.
 
-\thm{6.3}{six_nonmult, six_nonmult_rect, card_mod_three, five_nonmult_three}\hfill\break
+\thm{6.3}{six_nonmult, six_nonmult_rect, card_mod_three, five_nonmult_three}
 Consider a primitive perfect squared rectangle.\\
 \textup{(a)} If $m\ge2$ divides both $W$ and $H$, at least six sides are not multiples of $m$.\\
 \textup{(b)} If $p\ge5$ is prime and $W\equiv H\pmod p$, at least six sides are not multiples of $p$.\\
@@ -786,27 +822,23 @@ and had seven only under an unproved hypothesis, \lean{EightNonmultiples}, which
 theorem; the computations that supported it are no longer needed. The
 paper is rewritten around the new proof. The older proof of five deletions remains in the repository.
 
-\subsection*{Provenance}
-
-Sinity directed the project. The mathematics, the Lean formalization, the computations and
+\references
+\bibentry{1}{S.~E.~Anderson, \href{https://www.squaring.net/sq/ss/s-pss.html}{\emph{`Special' perfect squared squares}}, section ``Element parity counts in PSSs'', and the catalogues of \href{https://www.squaring.net/sq/ss/spss/spss.html}{simple} and \href{https://www.squaring.net/sq/ss/cpss/cpss.html}{compound} perfect squared squares, squaring.net, read 22~December 2026.}
+\bibentry{2}{R.~L.~Brooks, C.~A.~B.~Smith, A.~H.~Stone and W.~T.~Tutte, \href{https://doi.org/10.1215/S0012-7094-40-00718-9}{\emph{The dissection of rectangles into squares}}, Duke Math.\ J. \textbf{7} (1940), 312--340.}
+\bibentry{3}{C.~J.~Bouwkamp, \href{https://dwc.knaw.nl/DL/publications/PU00018294.pdf}{\emph{On the dissection of rectangles into squares, II}}, Proc.\ Kon.\ Ned.\ Akad.\ Wetensch. \textbf{50} (1947), 58--71.}
+\bibentry{4}{A.~J.~W.~Duijvestijn, \href{https://doi.org/10.1016/0095-8956(78)90041-2}{\emph{Simple perfect squared square of lowest order}}, J.\ Combin.\ Theory Ser.~B \textbf{25} (1978), 240--243.}
+\bibentry{5}{Sinity, \href{https://hexagonmath.org/2612.05700v2}{\emph{The tile gcd of perfect squared rectangles under deletion}}, version~3, Hexagon 2612.05700v2, 2026.}
+\bibentry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{\emph{Odd tiles in a perfect squared square}}, Hexagon 2612.05367, 2026. Lean source: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
+\bibentry{7}{E.~W.~Weisstein, \href{https://mathworld.wolfram.com/PerfectSquareDissection.html}{\emph{Perfect square dissection}}, MathWorld.}
+\bibentry{8}{M.~Dehn, \href{https://doi.org/10.1007/BF01444289}{\emph{\"Uber Zerlegung von Rechtecken in Rechtecke}}, Math.\ Ann. \textbf{57} (1903), 314--332.}
+\bibentry{9}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{\emph{Tiling rectangles and the plane using squares of integral sides}}, Mathematics \textbf{12}(7) (2024), 1027.}
+\bibentry{10}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
+\provenance{Sinity directed the project. The mathematics, the Lean formalization, the computations and
 this text were produced by AI systems: OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude
-(Fable~5.2, Opus~5.5 and Opus~5.6), working as coordinated agents. The correctness of the theorems rests on
+(Fable~5.2, Opus~5.5 and Opus~5.6). The correctness of the theorems rests on
 the Lean verification; no human mathematical review has taken place. Code is released under
-Apache-2.0 and this paper under CC~BY~4.0.
-
-\subsection*{References}
-{\small
-\entry{1}{S.~E.~Anderson, \href{https://www.squaring.net/sq/ss/s-pss.html}{`Special' perfect squared squares}, section ``Element parity counts in PSSs'', and the catalogues of \href{https://www.squaring.net/sq/ss/spss/spss.html}{simple} and \href{https://www.squaring.net/sq/ss/cpss/cpss.html}{compound} perfect squared squares, squaring.net, read 22~December 2026.}
-\entry{2}{R.~L.~Brooks, C.~A.~B.~Smith, A.~H.~Stone and W.~T.~Tutte, \href{https://doi.org/10.1215/S0012-7094-40-00718-9}{The dissection of rectangles into squares}, \emph{Duke Math.\ J.} \textbf{7} (1940), 312--340.}
-\entry{3}{C.~J.~Bouwkamp, \href{https://dwc.knaw.nl/DL/publications/PU00018294.pdf}{On the dissection of rectangles into squares, II}, \emph{Proc.\ Kon.\ Ned.\ Akad.\ Wetensch.} \textbf{50} (1947), 58--71.}
-\entry{4}{A.~J.~W.~Duijvestijn, \href{https://doi.org/10.1016/0095-8956(78)90041-2}{Simple perfect squared square of lowest order}, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{25} (1978), 240--243.}
-\entry{5}{Sinity, \href{https://hexagonmath.org/2612.05700}{The tile gcd of perfect squared rectangles under deletion}, v1, v2, Hexagon 2612.05700.}
-\entry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{Odd tiles in a perfect squared square}, Hexagon 2612.05367, 2026. Lean source: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
-\entry{7}{E.~W.~Weisstein, \href{https://mathworld.wolfram.com/PerfectSquareDissection.html}{Perfect square dissection}, MathWorld.}
-\entry{8}{M.~Dehn, \href{https://doi.org/10.1007/BF01444289}{\"Uber Zerlegung von Rechtecken in Rechtecke}, \emph{Math.\ Ann.} \textbf{57} (1903), 314--332.}
-\entry{9}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{Tiling rectangles and the plane using squares of integral sides}, \emph{Mathematics} \textbf{12}(7) (2024), 1027.}
-\entry{10}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean~4 theorem prover and programming language}, CADE~28, LNCS, Springer, 2021, 625--635.}
-}
-
-\label{lastpage}
+Apache-2.0 and this paper under CC~BY~4.0.}
+\vspace{6pt}
+{\small\sffamily\color{muted}\textbf{MSC 2020:} 52C20 (primary); 05B45, 11A05, 68V15.\quad
+\textbf{Keywords:} perfect squared square, perfect squared rectangle, greatest common divisor, Lean, Mathlib.\par}
 \end{document}
