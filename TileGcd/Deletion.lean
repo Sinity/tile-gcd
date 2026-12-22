@@ -12,7 +12,7 @@ quotient. `delete_two` shows that removing at most two tiles from a perfect
 squared rectangle never changes the gcd of the sides. For square boards,
 `delete_seven_two` shows that removing at most seven tiles cannot double it,
 and `delete_seven_of` derives full invariance under seven deletions from the
-explicit hypothesis `EightNonmultiples`, which this development does not prove.
+explicit hypothesis `EightNonmultiples`, which is proved in `TileGcd.Nine`.
 -/
 
 namespace TileGcd
@@ -25,12 +25,13 @@ primitive quotient. -/
 theorem transfer (h : Rect W H S x y) (D : Finset ℕ) :
     ∃ (W' H' : ℕ) (S' D' : Finset ℕ) (x' y' : ℕ → ℕ), Rect W' H' S' x' y' ∧
       S'.gcd id = 1 ∧ W = S.gcd id * W' ∧ H = S.gcd id * H' ∧ D' ⊆ S' ∧
-      D'.card ≤ D.card ∧ (S \ D).gcd id = S.gcd id * (S' \ D').gcd id := by
+      D'.card ≤ D.card ∧ (S \ D).gcd id = S.gcd id * (S' \ D').gcd id ∧
+      S = S'.image (S.gcd id * ·) := by
   obtain ⟨W', H', S', x', y', h', hg', hW, hH, hS⟩ := scale h
   have gpos := gcd_pos h
   generalize S.gcd id = g at hW hH hS gpos ⊢
   refine ⟨W', H', S', S'.filter (fun j => g * j ∈ D), x', y', h', hg', hW, hH,
-    filter_subset _ _, ?_, ?_⟩
+    filter_subset _ _, ?_, ?_, hS⟩
   · exact card_le_card_of_injOn (fun j => g * j) (fun j hj => (mem_filter.mp hj).2)
       (fun a _ b _ e => Nat.eq_of_mul_eq_mul_left gpos e)
   · have e : S \ D = (S' \ S'.filter (fun j => g * j ∈ D)).image (g * ·) := by
@@ -64,7 +65,7 @@ lemma sdiff_gcd_eq_one {S' D' : Finset ℕ}
 change the gcd of the sides. -/
 theorem delete_two (h : Rect W H S x y) {D : Finset ℕ} (hc : D.card ≤ 2) :
     (S \ D).gcd id = S.gcd id := by
-  obtain ⟨W', H', S', D', x', y', h', hg', -, -, -, hD', e⟩ := transfer h D
+  obtain ⟨W', H', S', D', x', y', h', hg', -, -, -, hD', e, -⟩ := transfer h D
   rw [e, sdiff_gcd_eq_one (fun p pp => ?_), mul_one]
   have := three_nonmult h' hg' pp.two_le
   omega
@@ -86,7 +87,7 @@ theorem eight_nonmult_two {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) :
 the gcd of the sides. -/
 theorem delete_seven_two {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D.card ≤ 7) :
     ¬ 2 * S.gcd id ∣ (S \ D).gcd id := by
-  obtain ⟨W', H', S', D', x', y', h', hg', hW, hH, -, hD', e⟩ :=
+  obtain ⟨W', H', S', D', x', y', h', hg', hW, hH, -, hD', e, -⟩ :=
     transfer h D
   have gpos := gcd_pos h
   have hWH : W' = H' := Nat.eq_of_mul_eq_mul_left gpos (hW.symm.trans hH)
@@ -104,9 +105,9 @@ theorem delete_seven_two {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D
   have := card_le_card sub
   omega
 
-/-- The statement that remains computer-assisted: in a primitive perfect
-squared square every prime fails to divide at least eight sides. Only the case
-`p = 2` (`eight_nonmult_two`) is proved here. -/
+/-- In a primitive perfect squared square every prime fails to divide at least
+eight sides. The case `p = 2` is `eight_nonmult_two`; `TileGcd.Nine` treats odd
+primes and proves the statement (`eightNonmultiples`). -/
 def EightNonmultiples : Prop :=
   ∀ (p n : ℕ) (S : Finset ℕ) (x y : ℕ → ℕ), p.Prime → Rect n n S x y → S.gcd id = 1 →
     8 ≤ (nonmult p S).card
@@ -114,7 +115,7 @@ def EightNonmultiples : Prop :=
 /-- Seven-deletion invariance of the gcd, conditional on `EightNonmultiples`. -/
 theorem delete_seven_of (hyp : EightNonmultiples) {n : ℕ} (h : Rect n n S x y)
     {D : Finset ℕ} (hc : D.card ≤ 7) : (S \ D).gcd id = S.gcd id := by
-  obtain ⟨W', H', S', D', x', y', h', hg', hW, hH, -, hD', e⟩ :=
+  obtain ⟨W', H', S', D', x', y', h', hg', hW, hH, -, hD', e, -⟩ :=
     transfer h D
   have gpos := gcd_pos h
   have hWH : W' = H' := Nat.eq_of_mul_eq_mul_left gpos (hW.symm.trans hH)

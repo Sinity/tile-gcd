@@ -633,7 +633,7 @@ theorem six_nonmult_sq_modulus {n m : ℕ} (h : Rect n n S x y) (hg : S.gcd id =
 the gcd of the sides. -/
 theorem delete_five {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D.card ≤ 5) :
     (S \ D).gcd id = S.gcd id := by
-  obtain ⟨W', H', S', D', x', y', h', hg', hW, hH, -, hD', e⟩ :=
+  obtain ⟨W', H', S', D', x', y', h', hg', hW, hH, -, hD', e, -⟩ :=
     transfer h D
   have gpos := gcd_pos h
   have hWH : W' = H' := Nat.eq_of_mul_eq_mul_left gpos (hW.symm.trans hH)

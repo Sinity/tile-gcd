@@ -1,10 +1,10 @@
 # A sharp gcd bound for perfect squared squares
 
-*Working note, kept with the repository for context. Scripts named here are in `probes/`. Only the statements listed in the README as Lean-verified are kernel-checked.*
+*Older working note, kept for context. Its theorem is now proved in Lean by a different argument (`TileGcd/Nine.lean`); this enumeration is not formalized. Scripts named here are in `probes/`.*
 
 **Theorem, computer-assisted.** Delete at most seven tiles from a nontrivial perfect squared square of integer sides. The gcd of the remaining lengths is unchanged. Equivalently, in a primitive perfect squared square every prime has at least eight nonmultiples among the tiles.
 
-The [perfect square of side 110](https://mathworld.wolfram.com/PerfectSquareDissection.html) with inventory beginning 60,50,23,27 has exactly eight odd tiles. Deleting those eight raises its gcd. See parity.md for a computation-free proof of the parity bounds and parity_check.py for the example checks. The general five-deletion case has an analytic proof in square-gcd.md.
+The [perfect square of side 110](https://mathworld.wolfram.com/PerfectSquareDissection.html) with inventory beginning 60,50,23,27 has exactly eight odd tiles. Deleting those eight raises its gcd. See parity.md for a computation-free proof of the parity bounds and parity_check.py for the example checks.
 
 Equal board sides are essential. The [order-13 rectangle of Bouwkamp](https://dwc.knaw.nl/DL/publications/PU00018294.pdf#page=2) has only three odd tiles. This result does not exclude partitions of a consecutive prefix into arbitrary rectangles.
 

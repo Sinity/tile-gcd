@@ -86,7 +86,7 @@ both reduced board sides. -/
 theorem delete_five_of_dvd (h : Rect W H S x y) {D : Finset ℕ} (hc : D.card ≤ 5)
     {p : ℕ} (pp : p.Prime) (hW : p * S.gcd id ∣ W) (hH : p * S.gcd id ∣ H) :
     ¬ p * S.gcd id ∣ (S \ D).gcd id := by
-  obtain ⟨W', H', S', D', x', y', h', hg', eW, eH, -, hD', e⟩ := transfer h D
+  obtain ⟨W', H', S', D', x', y', h', hg', eW, eH, -, hD', e, -⟩ := transfer h D
   have gpos := gcd_pos h
   intro hdvd
   rw [e, mul_comm p] at hdvd

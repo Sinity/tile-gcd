@@ -1,52 +1,61 @@
-# The tile gcd of perfect squared rectangles under deletion
+# The tile gcd of perfect squared squares under deletion
 
-[Paper, version 2 (PDF)](paper/tile-gcd.pdf) · [Statements](Challenge.lean) · [Lean proofs](TileGcd/) · [Provenance](formalization.yaml) · [Computations](probes/)
+[Paper, version 4 (PDF)](paper/tile-gcd.pdf) · [Statements](Challenge.lean) · [Lean proofs](TileGcd/) · [Provenance](formalization.yaml) · [Computations](probes/)
 
-Dissect a rectangle into at least two squares of distinct integer sides and let *g* be the gcd of the sides. Counts of sides below are for *primitive* dissections, i.e. after dividing all sides by *g*. **On a square board, deleting any five tiles never changes *g*.** Eight deletions can change it; six and seven are open. On rectangles, deleting any two tiles never changes *g*, and two is sharp:
+Dissect a square into at least two squares of distinct integer sides, and let *g* be the gcd of the sides. **Deleting any seven tiles never changes *g*.** Eight deletions can, so seven is best possible.
 
-![Bouwkamp's 259 x 261 rectangle with its three odd tiles shaded, and the side-110 perfect square with its eight odd tiles shaded](paper/witnesses.svg)
+![The side-110 perfect squared square with its eight odd tiles shaded, and the side-316 square with its ten tiles not divisible by three shaded](paper/witnesses.svg)
 
-Left: Bouwkamp's 259 × 261 rectangle (1947) has gcd 1 and only three odd sides, 1, 129 and 131; deleting them leaves gcd 2. Right: the perfect square of side 110 has eight odd sides; deleting them leaves gcd 2.
+Left: Duijvestijn's square 110A of side 110 has gcd 1 and exactly eight odd sides; deleting them leaves gcd 2. Right: the square of side 316 has gcd 1 and exactly ten sides not divisible by 3; deleting them leaves gcd 3.
+
+The reason is a bound for each prime. In a *primitive* perfect squared square (sides with gcd 1), every odd prime fails to divide at least **nine** sides, and at least eight sides are odd. For the prime 3 the exact minimum is nine if 3 divides the side of the board and ten otherwise.
 
 ## What is proved in Lean
 
-All statements are in [`Challenge.lean`](Challenge.lean) (namespace `TileGcd`) and proved in the module tree [`TileGcd`](TileGcd/). A primitive dissection is one whose sides have gcd 1; `nonmult m S` is the set of sides not divisible by `m`.
+All statements are in [`Challenge.lean`](Challenge.lean) (namespace `TileGcd`, two definitions, 29 theorems) and proved in the module tree [`TileGcd`](TileGcd/). `nonmult m S` is the set of sides not divisible by `m`.
 
 | Lean name | Statement |
 |---|---|
-| `three_nonmult` | Primitive: every modulus *m* ≥ 2 fails to divide at least 3 sides. |
-| `delete_two` | Deleting ≤ 2 tiles never changes the gcd (any rectangle). |
-| `six_nonmult` | Primitive rectangle, *m* ≥ 2 dividing both board sides: at least 6 nonmultiples. |
-| `delete_five`, `six_nonmult_sq` | **Squares: deleting ≤ 5 tiles never changes the gcd**; every modulus fails to divide at least 6 sides of a primitive square. |
-| `six_nonmult_coprime`, `seven_nonmult_three`, `six_nonmult_rect`, `areaMod` | Odd prime not dividing the side: 6 nonmultiples (no primitivity needed); 7 nonmultiples of 3 when 3 ∤ *n*; 6 for primes *p* ≥ 5 on primitive rectangles with *W* ≡ *H* (mod *p*). |
-| `delete_five_of_dvd` | Deleting ≤ 5 tiles never multiplies the gcd by a prime dividing both reduced sides. |
-| `eight_nonmult_two`, `delete_seven_two` | Primitive squares: at least 8 odd sides; any square: deleting ≤ 7 tiles never doubles the gcd. |
-| `card_mod_three`, `five_nonmult_three`, `four_nonmult_three` | The number of sides prime to 3 is the area mod 3, with consequences. |
-| `rigid`, `rigid_zero` | Virtual sides that are potential differences on both axes are proportional to the true sides. |
+| `delete_seven` | **Squares: deleting ≤ 7 tiles never changes the gcd.** |
+| `nine_nonmult_odd`, `eight_nonmult_two`, `eight_nonmult_modulus` | Primitive squares: at least 9 nonmultiples of every odd prime, 8 odd sides, 8 nonmultiples of every modulus *m* ≥ 2. |
+| `delete_eight` | Squares: deleting ≤ 8 tiles can multiply the gcd only by a power of two. |
+| `nine_ten` | Primitive squares of side *n*: at least 9 nonmultiples of 3 if 3 ∣ *n*, at least 10 otherwise. |
+| `nine_nonmult_of_dvd`, `nine_nonmult_of_not_dvd` | The two cases of the bound nine. The first holds for primitive rectangles with both sides divisible by the odd prime; the second needs no primitivity. |
+| `potential`, `level_law`, `class_law` | The balance of signed sides along one axis, on which the proof rests. |
 | `scale`, `transfer` | Every dissection is *g* times a primitive one; deletions transfer to the quotient. |
-| `Witness.*` | The two dissections above, and primitive rectangles with exactly 5, 6, 7, 8 nonmultiples of 3, 5, 7, 11. Only the first attains a Lean lower bound (area ≡ 2 mod 3); the others have *W* ≢ *H* mod *p* and are upper bounds only. |
-| `delete_seven_of`, `nine_ten_of` | **Conditional** on the named hypothesis `EightNonmultiples` (every prime misses at least 8 sides of a primitive perfect squared square), which is *not* proved. |
+| `three_nonmult`, `delete_two` | Rectangles: at least 3 nonmultiples of every modulus (primitive), and deleting ≤ 2 tiles never changes the gcd. |
+| `six_nonmult`, `six_nonmult_rect`, `card_mod_three`, `five_nonmult_three` | Primitive rectangles: 6 nonmultiples if *m* divides both sides, or if *p* ≥ 5 is prime and *W* ≡ *H* mod *p*; 5 nonmultiples of 3 if *WH* ≡ 2 mod 3. For any rectangle, the number of sides not divisible by 3 is congruent to *WH* modulo 3. |
+| `Witness.*` | Explicit dissections: squares of side 110, 1026 and 316 where 8, 9 and 10 deletions change the gcd; Bouwkamp's 259 × 261 rectangle, where 3 do; a 195 × 141 rectangle attaining nine for the prime 3; and rectangles with 5, 6, 7, 8 nonmultiples of 3, 5, 7, 11. |
 
-Only `propext`, `Classical.choice` and `Quot.sound` are used. The model is the integer grid; the scaling from real coordinates is standard and not formalized.
+Only the axioms `propext`, `Classical.choice` and `Quot.sound` are used, with no `native_decide`. The model is the integer grid; the step from real coordinates to the grid is not formalized.
+
+## The idea
+
+Look at one axis. The heights at which tiles begin or end are the vertices of a graph, and each tile not divisible by *p* is an edge from its lower to its upper height. If *p* does not divide the side of the board, the board is one more edge, counted negatively. At every height the signed sides balance modulo *p*. Over all heights in one residue class they balance exactly, because a multiple of *p* starts and ends in the same class. All edges have different lengths. A finite search, evaluated by the Lean kernel and proved sound for all odd primes at once, shows that no such graph has eight or fewer tiles. Section 5 of the paper does the case of four edges by hand.
 
 ## Checking it
 
 ```sh
 lake exe cache get
-lake build                                 # TileGcd.lean prints the axiom report
+lake build TileGcd.Zero && lake build TileGcd.One   # two long kernel computations, one at a time
+lake build                                 # everything; TileGcd.lean prints the axiom report
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module. Comparator accepted all 30 declarations locally with the Lean kernel, con-ron and NanoDa.
+Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module. Comparator accepted all 29 declarations locally, with the Lean kernel and NanoDa. A third kernel, con-ron, ran out of memory at 12 GiB here and decided nothing. The two long computations take about 4 and 9 minutes and stay below 4 GiB.
 
-## What is not proved in Lean
+## What is not proved
 
-Section 10 of the paper reports exact computations, labelled as evidence: `probes/seven.py` and `probes/seven-independent.py` support `EightNonmultiples` (hence seven-deletion invariance on squares); `probes/seven8.py` and `probes/mod4.py` suggest that when eight deletions change the gcd it exactly doubles; `probes/rect.py` gives the minima 5, 6, 7, 8 for *p* = 3, 5, 7, 11 over all primitive rectangles. The finite prime range now rests on integer certificates recomputed by `probes/certs.py` instead of the seam-determinant bound; the soundness of the enumeration is still unverified. Each needs only Python 3; `python3 probes/seven.py` and `python3 probes/rect.py` finish in seconds. The files in `notes/` are the working notes behind the paper; `notes/square-gcd.md` is an older written proof of five-deletion invariance, superseded by the Lean proof.
+- Whether eight deletions can multiply the gcd by 4. `probes/seven8.py` with `probes/mod4.py`, and a scan of 47,404 catalogued squares (`probes/catalogue.py`), suggest not.
+- The exact minimum for primes *p* ≥ 5. Nine is a lower bound; the catalogues give upper bounds from 13 up.
+- The exact minima for rectangles beyond *p* = 2. `probes/rect.py` indicates 5, 6, 7, 8 for *p* = 3, 5, 7, 11.
+
+These scripts are exact computations but not formal proofs, and no theorem depends on them. `probes/levels.py` is a separate Python version of the search in the proof. The files in `notes/` are older working notes.
 
 ## Sources and contributions
 
 - Dissections from C. J. Bouwkamp (1947), A. J. W. Duijvestijn and S. E. Anderson's catalogues at [squaring.net](https://www.squaring.net); the network theory of Brooks, Smith, Stone and Tutte (1940); parity observations by Anderson and J. DeVincentis.
 - The eight-and-nine odd tile bound is from the earlier paper [Odd tiles in a perfect squared square](https://hexagonmath.org/2612.05367) ([Sinity/odd-tiles](https://github.com/Sinity/odd-tiles)).
-- Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed, and no claim of priority is made beyond the literature search described in the paper.
+- Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5, Opus 5.6) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed, and no claim of priority is made beyond the literature search described in the paper.
 
 Code is licensed under Apache-2.0 (`LICENSE`); the paper, figure and notes under CC BY 4.0 (`NOTICE`).

@@ -171,45 +171,62 @@ theorem rect_s110 : Rect 110 110 sides_s110 (fun i => (corner_s110 i).1) (fun i 
   refine ⟨by decide, by decide, ?_, ?_, ?_, ?_⟩
   all_goals decide +kernel
 
-/-- Bouwkamp's 259 × 261 rectangle has exactly three odd tiles, so
-`three_nonmult` is sharp. -/
-theorem sharp_two : ∃ (W H : ℕ) (S : Finset ℕ) (x y : ℕ → ℕ),
-    Rect W H S x y ∧ S.gcd id = 1 ∧ (nonmult 2 S).card = 3 :=
-  ⟨259, 261, sides_r2, _, _, rect_r2, by decide +kernel, by decide +kernel⟩
+/-- Bouwkamp's 259 × 261 rectangle of order 13 has exactly three odd sides, so
+`three_nonmult` is sharp for `m = 2`. -/
+theorem sharp_two : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 259 261 S x y ∧ S.card = 13 ∧ S.gcd id = 1 ∧
+      nonmult 2 S = {1, 129, 131} ∧ (nonmult 2 S).card = 3 :=
+  ⟨sides_r2, _, _, rect_r2,
+    by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel⟩
 
-/-- A 781 × 680 rectangle with exactly five sides not divisible by three. -/
-theorem witness_three : ∃ (W H : ℕ) (S : Finset ℕ) (x y : ℕ → ℕ),
-    Rect W H S x y ∧ S.gcd id = 1 ∧ (nonmult 3 S).card = 5 :=
-  ⟨781, 680, sides_r3, _, _, rect_r3, by decide +kernel, by decide +kernel⟩
-
-/-- A 54117 × 82078 rectangle with exactly six sides not divisible by five. -/
-theorem witness_five : ∃ (W H : ℕ) (S : Finset ℕ) (x y : ℕ → ℕ),
-    Rect W H S x y ∧ S.gcd id = 1 ∧ (nonmult 5 S).card = 6 :=
-  ⟨54117, 82078, sides_r5, _, _, rect_r5, by decide +kernel, by decide +kernel⟩
-
-/-- Moroń's 33 × 32 rectangle has exactly seven sides not divisible by seven. -/
-theorem witness_seven : ∃ (W H : ℕ) (S : Finset ℕ) (x y : ℕ → ℕ),
-    Rect W H S x y ∧ S.gcd id = 1 ∧ (nonmult 7 S).card = 7 :=
-  ⟨33, 32, sides_r7, _, _, rect_r7, by decide +kernel, by decide +kernel⟩
-
-/-- The 69 × 61 rectangle of order nine has exactly eight sides not divisible
-by eleven. -/
-theorem witness_eleven : ∃ (W H : ℕ) (S : Finset ℕ) (x y : ℕ → ℕ),
-    Rect W H S x y ∧ S.gcd id = 1 ∧ (nonmult 11 S).card = 8 :=
-  ⟨69, 61, sides_r11, _, _, rect_r11, by decide +kernel, by decide +kernel⟩
-
-/-- Three deletions can change the gcd of a perfect squared rectangle, so
-`delete_two` is sharp. -/
-theorem three_deletions_change : ∃ (W H : ℕ) (S D : Finset ℕ) (x y : ℕ → ℕ),
-    Rect W H S x y ∧ D ⊆ S ∧ D.card = 3 ∧ S.gcd id = 1 ∧ (S \ D).gcd id = 2 :=
-  ⟨259, 261, sides_r2, nonmult 2 sides_r2, _, _, rect_r2, by decide +kernel,
+/-- A primitive 781 × 680 rectangle of order 15 with exactly five sides not
+divisible by three; `five_nonmult_three` is sharp. -/
+theorem witness_three : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 781 680 S x y ∧ S.card = 15 ∧ S.gcd id = 1 ∧ (nonmult 3 S).card = 5 :=
+  ⟨sides_r3, _, _, rect_r3,
     by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-/-- Eight deletions can change the gcd of a perfect squared square: removing
-the eight odd tiles of the side 110 square of order 22 leaves gcd two. -/
-theorem eight_deletions_change : ∃ (S D : Finset ℕ) (x y : ℕ → ℕ),
-    Rect 110 110 S x y ∧ D ⊆ S ∧ D.card = 8 ∧ S.gcd id = 1 ∧ (S \ D).gcd id = 2 :=
-  ⟨sides_s110, nonmult 2 sides_s110, _, _, rect_s110, by decide +kernel,
+/-- A primitive 54117 × 82078 rectangle of order 25 with exactly six sides not
+divisible by five. -/
+theorem witness_five : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 54117 82078 S x y ∧ S.card = 25 ∧ S.gcd id = 1 ∧ (nonmult 5 S).card = 6 :=
+  ⟨sides_r5, _, _, rect_r5,
     by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- Moroń's 33 × 32 rectangle of order nine has exactly seven sides not divisible
+by seven. -/
+theorem witness_seven : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 33 32 S x y ∧ S.card = 9 ∧ S.gcd id = 1 ∧ (nonmult 7 S).card = 7 :=
+  ⟨sides_r7, _, _, rect_r7,
+    by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- The 69 × 61 rectangle of order nine has exactly eight sides not divisible by
+eleven. -/
+theorem witness_eleven : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 69 61 S x y ∧ S.card = 9 ∧ S.gcd id = 1 ∧ (nonmult 11 S).card = 8 :=
+  ⟨sides_r11, _, _, rect_r11,
+    by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- Deleting the three odd tiles of Bouwkamp's 259 × 261 rectangle leaves gcd
+two, so `delete_two` is sharp. -/
+theorem three_deletions_change : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 259 261 S x y ∧ S.card = 13 ∧ S.gcd id = 1 ∧
+      nonmult 2 S = {1, 129, 131} ∧ (nonmult 2 S).card = 3 ∧
+      (S \ nonmult 2 S).gcd id = 2 :=
+  ⟨sides_r2, _, _, rect_r2,
+    by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel⟩
+
+/-- Eight deletions can change the gcd of a perfect squared square. In
+Duijvestijn's square 110A, of side 110 and order 22, exactly the eight listed
+sides are odd, and deleting them leaves gcd two. So `delete_seven` is sharp. -/
+theorem eight_deletions_change : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 110 110 S x y ∧ S.card = 22 ∧ S.gcd id = 1 ∧
+      nonmult 2 S = {3, 7, 13, 15, 17, 21, 23, 27} ∧ (nonmult 2 S).card = 8 ∧
+      (S \ nonmult 2 S).gcd id = 2 :=
+  ⟨sides_s110, _, _, rect_s110,
+    by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by decide +kernel⟩
 
 end TileGcd.Witness
