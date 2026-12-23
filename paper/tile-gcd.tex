@@ -165,7 +165,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Odd tiles and the gcd of a perfect squared square},pdfsubject={How many tiles of a perfect squared square are not divisible by a prime},pdfkeywords={perfect squared squares, perfect squared rectangles, parity, gcd, Lean, Mathlib}}
-\field{TILINGS}\version{Version 6}\paperdate{23 December 2026}
+\field{TILINGS}\version{Version 7}\paperdate{23 December 2026}
 \shorttitle{Odd tiles and the gcd of a perfect squared square}
 \footlinks{\hyperref[lean]{Lean verification}\slashsep\hyperref[open]{Open questions}}
 \newcommand{\nm}{\operatorname{nm}}
@@ -180,9 +180,9 @@ of side $110$, deleting the eight odd tiles changes the gcd from $1$ to~$2$.
 The reason is a bound for each prime and for $4$. If the sides have gcd one, at least eight of them are odd, and
 at least nine if the side of the board is odd. At least nine are not divisible by $3$ if $3$ divides the side of the
 board, and at least ten otherwise. These four bounds are sharp. For every prime from $5$ on, at least ten sides are not
-divisible by it, and at least nine are not divisible by $4$. For rectangles, two deletions never change the
-gcd and three can. We also bound a prime that divides the board or a tile by the number of sides that it does not divide.
-All numbered theorems and the examples are verified in Lean~4 with Mathlib.\par}
+divisible by it, and at least ten are not divisible by $4$. So nine deletions never multiply the gcd by~$4$. For rectangles, two deletions never change the
+gcd and three can. We also bound every prime that divides a side of the board or of a tile, but not all sides, by the number $k$ of tiles whose side it does not divide: it is at most $\binom k{\lfloor k/2\rfloor}$, for every rectangle.
+All numbered theorems and lemmas are verified in Lean~4 with Mathlib; some further computations, marked as such, are not.\par}
 
 \stitle{1}{Introduction}
 
@@ -204,12 +204,12 @@ Eight deletions can change it, but only in one way: they leave the gcd as it was
 The question is about one modulus at a time. In a primitive dissection, a set of deleted tiles leaves only multiples of $m$ exactly when it
 contains all sides that $m$ does not divide. How many are there?
 
-\thm{1.2}{eight_nine, nine_ten, ten_nonmult, nine_nonmult_four}
+\thm{1.2}{eight_nine, nine_ten, ten_nonmult, ten_nonmult_four_square}
 In a primitive perfect squared square of side $n$,\\
 \textup{(a)} at least eight sides are odd if $n$ is even, and at least nine if $n$ is odd;\\
 \textup{(b)} at least nine sides are not divisible by $3$ if $3\mid n$, and at least ten if $3\nmid n$;\\
 \textup{(c)} for every prime $p\ge5$, at least ten sides are not divisible by $p$;\\
-\textup{(d)} at least nine sides are not divisible by $4$.\\
+\textup{(d)} at least ten sides are not divisible by $4$.\\
 The bounds in \textup{(a)} and \textup{(b)} are attained.\upr
 
 So every modulus $m\ge3$ fails to divide at least nine sides, because $m$ is divisible by $4$ or by an odd prime. Only $m=2$ can have exactly eight nonmultiples.
@@ -322,12 +322,13 @@ So every modulus $m\ge3$ fails to divide at least nine sides, because $m$ is div
 among them are the tile of side~3 on the left and the tile of side~1 on the right. Left: Duijvestijn's square 110A \cite{1}. Right: the square listed in \cite{1} with the code beginning $80,59,21,38$.}
 \end{minipage}
 
-\thm{1.3}{delete_eight_double}
-Deleting at most eight tiles from a perfect squared square leaves the gcd of the sides unchanged or doubles it.\upr
+\thm{1.3}{delete_eight_double, delete_nine_not_four}
+\textup{(a)} Deleting at most eight tiles from a perfect squared square leaves the gcd of the sides unchanged or doubles it.\\
+\textup{(b)} Deleting at most nine tiles never multiplies the gcd by a multiple of~$4$.\upr
 
-Both happen, by Theorem~1.4(a). So Theorems 1.1 and~1.3 settle the first eight deletions: seven do nothing, and the eighth can only bring in a factor~$2$.
+Both happen, by Theorem~1.4(a). So Theorems 1.1 and~1.3 settle the first eight deletions: seven do nothing, and the eighth can only bring in a factor~$2$. For nine deletions the factor $3$ occurs too, by Theorem~1.4(c).
 
-\thm{1.4}{Witness.eight_deletions_change, Witness.nine_odd, Witness.nine_deletions_change, Witness.ten_deletions_change}
+\thm{1.4}{Witness.eight_deletions_change, Witness.nine_odd, Witness.nine_odd_order, Witness.nine_deletions_change, Witness.ten_deletions_change}
 There are primitive perfect squared squares\\
 \textup{(a)} of side $110$ and order $22$ with exactly eight odd sides, whose deletion leaves gcd $2$;\\
 \textup{(b)} of side $139$ and order $23$ with exactly nine odd sides;\\
@@ -340,10 +341,10 @@ from its lower to its upper height. If $p$ does not divide the side of the board
 At each height the signed sides balance modulo~$p$. Over all heights in one residue class they even balance exactly, because a
 multiple of $p$ begins and ends in the same class. And no two edges have the same length. A finite search, valid for all odd primes at once,
 shows that no graph with these properties comes from eight or fewer tiles. Figure~4 shows one with nine. For $p\ge5$ nine tiles are excluded too, some of the graphs only by the area of the board.
-For the modulus $4$ no search is needed. There the balance on one axis and the area modulo $16$ leave only one distribution of eight odd tiles over the residue classes, and in it two tiles have the same side (Theorem~4.3).
+For the modulus $4$ no search is needed. If $4$ divides the board, the balance on one axis and the area modulo $16$ leave only one distribution of eight odd tiles over the residue classes, and in it two tiles have the same side (Theorem~4.3). For the other squares we also use the second axis and the corners of the tiles (Theorem~4.5).
 
 Sections 4 to~6 carry this out. Section~7 treats rectangles, where two deletions are the limit. Section~8
-shows by counting spanning trees that large primes need more nonmultiples, and bounds the
+shows by a determinant that large primes need more nonmultiples, and bounds the
 factor that any number of deletions can bring into the gcd.
 Section~\hyperref[open]{9} lists what is open, and Section~\hyperref[lean]{10} says what Lean checks. This paper joins two earlier ones;
 Section~\hyperref[lean]{10} has a table of the old numbers.
@@ -363,7 +364,7 @@ height is Kirchhoff's current law in their network; what we add is to read it mo
 $p$, where the multiples of $p$ disappear, and to sum it over residue classes. We
 searched arXiv, Hexagon, squaring.net and the web on 22 and 23~December 2026, and found no
 earlier statement about deleting tiles or about nonmultiples of $4$ or of an odd prime. We
-claim no priority beyond that search. The main step of Section~8, counting spanning trees, was used for squared rectangles by Conway \cite{14} and Kenyon \cite{11}, and
+claim no priority beyond that search. The method of Section~8 is close to Perrier's \cite{16}, and earlier bounds of this kind are due to Conway \cite{14} and Kenyon \cite{11}; see the end of that section. Also,
 the proof of Theorem~2.2 is essentially Kanel-Belov's \cite{10}.
 
 \stitle{2}{The model, and reduction to primitive dissections}
@@ -594,11 +595,10 @@ exactly, although the multiples of $m$ have been dropped.
 
 The first use of the law needs only half a page.
 
-\thm{4.3}{ten_nonmult_four, nine_nonmult_four}
-\textup{(a)} If $4$ divides both sides of a primitive perfect squared rectangle, at least ten sides are not multiples of~$4$.\\
-\textup{(b)} In a primitive perfect squared square, whatever its side, at least nine sides are not multiples of~$4$.\upr
+\thm{4.3}{ten_nonmult_four}
+If $4$ divides both sides of a primitive perfect squared rectangle, at least ten sides are not multiples of~$4$.\upr
 
-\pf (a) By (3.1) the number of odd sides is a multiple of four, and by Lemma~3.1 it is at least eight. Suppose that at most nine sides are not multiples of~$4$. Then exactly eight are odd, and at most one is
+\pf By (3.1) the number of odd sides is a multiple of four, and by Lemma~3.1 it is at least eight. Suppose that at most nine sides are not multiples of~$4$. Then exactly eight are odd, and at most one is
 $2$ modulo~$4$. If there were one, the area would be $8+4\equiv4$ modulo~$8$, but $16\mid WH$. So eight sides are odd, and all others are multiples of~$4$.
 
 \emph{Signed sides.} For an odd side $i$ let $s_i=i$ if $i\equiv1\pmod4$ and $s_i=-i$ if $i\equiv3$. So $s_i\equiv1\pmod4$. The heights of the two ends of the tile lie in neighbouring residue classes $r$ and $r+1$ modulo~$4$, and
@@ -609,11 +609,44 @@ $s_i$ is the height of the end in class $r+1$ minus that of the end in class~$r$
 \emph{Area.} Since $16\mid(s_i-1)^2$, we have $i^2=s_i^2\equiv2s_i-1\pmod{16}$. The squares of the other sides are $0$ modulo~$16$, and so is $WH$. Adding up gives $0\equiv2\cdot4a-8\pmod{16}$, so $a$ is odd.
 
 \emph{Count.} All $s_i$ are $1$ modulo~$4$, so $k_r\equiv a_r=a\pmod4$. Thus $k_0,\dots,k_3$ are odd, congruent to each other modulo~$4$, and have sum~$8$. If they were $3$ modulo~$4$, the sum would be at least~$12$. So they are $1,1,1,5$ in some order. Two groups with one tile each have the same sum~$a$, so
-these two tiles have the same side~$|a|$, a contradiction.
-
-(b) Let $n$ be the side of the board, and suppose that at most eight sides are not multiples of~$4$. By Lemmas 3.1 and~3.2, $n$ is even, exactly eight sides are odd, and all others are multiples of~$4$. Odd squares are $1$ modulo~$8$, so $n^2\equiv0\pmod8$ and $4\mid n$. This contradicts~(a).\pmark
+these two tiles have the same side~$|a|$, a contradiction.\pmark
 
 Different sides are needed. A $4\times4$ board with one tile of side $3$ in a corner and seven of side $1$ has eight odd tiles and no others; the groups have $1,1,1,5$ tiles, and $a=1$.
+
+If $4$ does not divide the side of a square, we also need a law for corners, which uses both axes.
+
+\lem{4.4}{corner_law}
+Let $m\ge2$, and let $(a,b)$ be a pair of residue classes modulo $m$. Count the corners of tiles that lie at points congruent to $(a,b)$: lower left and upper right corners as $+1$, lower right and upper left corners as~$-1$. The total is
+$\bigl([0]_a-[W]_a\bigr)\bigl([0]_b-[H]_b\bigr)$, where $[v]_c$ is $1$ if $v$ lies in the class $c$ and $0$ otherwise. Tiles whose side is a multiple of $m$ contribute~$0$.\upr
+
+\pf For an integer $x$ let $d_a(x)=[x]_a-[x+1]_a$. Give the unit cell with lower left corner $(x,y)$ the weight $d_a(x)\,d_b(y)$. For a tile the sum of $d_a(x)$ over its columns telescopes to $[x_i]_a-[x_i+i]_a$, and similarly for its rows. The product of the two sums is the contribution of its corners, and it is $0$ if $m\mid i$. The sum over all
+cells of the board is the stated product.\pmark
+
+\thm{4.5}{ten_nonmult_four_square}
+In a primitive perfect squared square, whatever its side, at least ten sides are not multiples of~$4$.\upr
+
+\pf Let $n$ be the side of the board, and suppose that at most nine sides are not multiples of~$4$. By Theorem~4.3, $4\nmid n$. Define $s_i$, the groups, $k_r$ and $a_r$ for the odd tiles as in the last proof. As there, $i^2\equiv2s_i-1\pmod{16}$ and $k_r\equiv a_r\pmod4$.
+
+\emph{Odd $n$.} By Lemma~3.2 there are nine odd sides, and all others are multiples of~$4$. Let $N=n$ if $n\equiv1\pmod4$ and $N=-n$ if $n\equiv3$. By Theorem~4.2(b) three of the sums $a_r$ are equal to one number~$a$, and the fourth is $a+N$; the fourth group is the one between the two classes of the board, $0$ and~$n$. The area gives
+\[ 2N-1\equiv N^2=\sum_i i^2\equiv2(4a+N)-9\pmod{16}, \]
+so $a$ is odd. If $a\equiv1\pmod4$, the fourth group has $k\equiv2$, so at least two tiles, and the other three have together at most seven, each a number $\equiv1\pmod4$. So two of them consist of one tile, and these two tiles have the same side~$|a|$, a contradiction. If $a\equiv3\pmod4$, the three groups have three tiles each and the fourth is empty. So $a+N=0$, and in each of the
+three groups the sides have sum at least $|a|=n$. Nine different sides with sum at least $3n$ have squares with sum greater than $(3n)^2/9=n^2$, by the Cauchy--Schwarz inequality. This is more than the area.
+
+\emph{$n\equiv2\pmod4$.} The number of odd sides is a multiple of four by (3.1), and at least eight by Lemma~3.1. So it is eight. Since $n^2\equiv4\pmod8$, there is exactly one further nonmultiple of~$4$, a side $t\equiv2\pmod4$. Its ends lie in classes $c$ and $c+2$, with the bottom in class~$c$. As $t^2\equiv n^2\equiv4\pmod{16}$, the area gives
+\begin{equation}\label{sumfour}
+ a_0+a_1+a_2+a_3\equiv4\pmod8 .
+\end{equation}
+
+\emph{Step 1: $c$ is odd.} Theorem~4.2(b) says that $a_{r-1}-a_r$, plus $t$ if $r=c+2$ and minus $t$ if $r=c$, is equal to $n$ for $r=2$, to $-n$ for $r=0$ and to $0$ for $r=1,3$. If $c$ is even, this gives $a_0=a_1=a+n\mp t$ and $a_2=a_3=a$. Here $n\mp t$ is a multiple of~$4$, so by \eqref{sumfour} $a$ is odd. All $k_r$ are congruent to $a$ modulo $4$ and have sum~$8$, so they are $1,1,1,5$ in some order.
+Two of the groups with one tile are both among $0,1$ or both among $2,3$. They have the same sum, so their tiles have the same side, a contradiction.
+
+\emph{Step 2: the groups with one tile.} The reflection $y\mapsto n-y$ takes class $r$ to class $2-r$. So we may assume $c=1$, and in the same way that the left side of the tile $t$ lies in class~$1$. Now Theorem~4.2(b) gives
+\[ (a_0,a_1,a_2,a_3)=(a+n,\ a+n-t,\ a-t,\ a) . \]
+By \eqref{sumfour} $a$ is odd. Modulo $4$ the four numbers are $a+2,a,a+2,a$. Since the $k_r$ have sum $8$, they are $(3,1,3,1)$ or $(1,3,1,3)$. On the horizontal axis there are groups in the same way, with a number $a'$ in place of~$a$. The sum of all $s_i$ is the same for both axes, so $a'=a$. Hence both axes have the same pattern, and a group with one tile on one axis and the group with the same number on the other axis have
+tiles with the same signed side. So it is the same tile. Consequently \emph{the numbers of the two groups of an odd tile have the same parity}.
+
+\emph{Step 3: corners.} Use Lemma~4.4 for $m=4$ and the class $(1,1)$. The board contributes~$0$. The tile $t$ has its lower left corner there and no other. So some odd tile $i$ has its lower right or its upper left corner there. Suppose it is the lower right corner. If $i\equiv1\pmod4$, its heights go from class $1$ to $2$ (group~$1$) and its horizontal positions from $0$ to $1$ (group~$0$). If $i\equiv3$, its heights go from class $1$ to $0$ (group~$0$) and its horizontal positions
+from $2$ to $1$ (group~$1$). For the upper left corner exchange the axes. In all cases the two numbers have different parity, against Step~2.\pmark
 
 \stitle{5}{Level graphs}
 
@@ -847,16 +880,16 @@ are different, so their squares have a sum greater than the area $n^2$ of the bo
 
 By a count outside Lean, this search visits $194{,}798$ states without the board edge and $542{,}205$ with it. For Lean it is cut into $94$ and $247$ parts.
 
-\lead{End of the proofs.} Theorem~1.2(a) is proved in Section~3, and Theorem~6.2 contains (c). Part (d) is Theorem~4.3(b). For (b), a square is $0$ or $1$
+\lead{End of the proofs.} Theorem~1.2(a) is proved in Section~3, and Theorem~6.2 contains (c). Part (d) is Theorem~4.5. For (b), a square is $0$ or $1$
 modulo $3$ according to whether $3$ divides its side, so $\sum i^2=n^2$ gives
 \[
 |\nm_3(S)|\equiv n^2 \pmod 3 .
 \]
 By Theorem~5.3 the number is at least nine. If $3\nmid n$ it is also $1$ modulo $3$, hence at least ten.
-So every prime has at least eight nonmultiples. A modulus $m\ge3$ is divisible by $4$ or by an odd prime, whose nonmultiples are also nonmultiples of~$m$, so it has at least nine.
+So every prime has at least eight nonmultiples. A modulus $m\ge3$ is divisible by $4$ or by an odd prime, whose nonmultiples are also nonmultiples of~$m$, so it has at least nine; a multiple of $4$ has at least ten.
 With Theorem~2.1 this proves Theorems 1.1 and~1.3. The examples of Theorem~1.4 attain the bounds in (a) and (b).\pmark
 
-By Theorem~1.2(c), nine deletions cannot bring a prime $p\ge5$ into the gcd either. They can bring in $3$, by Theorem~1.4(c).
+By Theorem~1.2(c), nine deletions cannot bring a prime $p\ge5$ into the gcd either. They can bring in $3$, by Theorem~1.4(c). So nine deletions multiply the gcd by a number $2^a3^b$ with $a\le1$. Whether $6$, $9$ or a larger number of this form occurs is open.
 
 \lead{The examples for $p=3$.} The square of side $316$ is in Figure~6. The square of side $1026$ is number
 1026a in the catalogue of compound squares \cite{1}: sixteen tiles, all multiples of $3$, surround
@@ -997,10 +1030,10 @@ Consider a primitive perfect squared rectangle.\\
 \textup{(c)} The number of sides not divisible by $3$ is congruent to $WH$ modulo $3$, and
 there are at least five of them.\upr
 
-The congruence in (c) needs no primitivity. For (a) let $p$ be the smallest prime factor of $m$: Theorem~5.3 gives nine if $p$ is odd, and Lemma~3.1 gives eight if $p=2$. The case $m=4$ is Theorem~4.3(a), and it gives ten for every multiple $m$ of~$4$. So for $m\ge3$ there are always at least nine, and eight is attained only for $m=2$, by the square of side~$110$.
-The proof of (b) is not repeated here: Lean checks it (\texttt{Five.lean}), and version~3 of this paper
+The congruence in (c) needs no primitivity. For (a) let $p$ be the smallest prime factor of $m$: Theorem~5.3 gives nine if $p$ is odd, and Lemma~3.1 gives eight if $p=2$. The case $m=4$ is Theorem~4.3, and it gives ten for every multiple $m$ of~$4$. So for $m\ge3$ there are always at least nine, and eight is attained only for $m=2$, by the square of side~$110$.
+The proof of (b) is not repeated here: Lean checks it (\texttt{TileGcd/Five.lean}), and version~3 of this paper
 \cite[Sections 4 and 7]{5} writes it out. The congruence in (c) is the argument at the end of
-Section~6. By Theorem~7.1 it leaves only three nonmultiples, if $3\mid WH$, or four, if $WH\equiv1\pmod3$, to be excluded. Lean does this in \texttt{Three.lean}; we do not write it out.
+Section~6. By Theorem~7.1 it leaves only three nonmultiples, if $3\mid WH$, or four, if $WH\equiv1\pmod3$, to be excluded. Lean does this in \texttt{TileGcd/Three.lean}; we do not write it out.
 
 \Needspace{9\baselineskip}
 Explicit rectangles bound the minimum over all primitive rectangles from above:
@@ -1024,105 +1057,120 @@ $11$ & $8$ & $69\times61$, order $9$ & \lean{witness_eleven}\\
 The first row attains Theorem~7.1. The second attains (c). So the minimum over all primitive rectangles is three for $p=2$ and five for $p=3$.
 In the last three rows $W\not\equiv H\pmod p$, so they say nothing about the sharpness of (b).
 
+\subsection*{Squares and rectangles}
+
+The lower bounds of Theorem~7.3(a) are proved for rectangles, and examples are much easier to find among rectangles. Nothing is lost by this:
+
+\thm{7.4}{least_nonmult}
+Let $m\ge2$. The least number of nonmultiples of $m$ in a primitive perfect squared square whose side is divisible by $m$ is equal to the least number in a primitive perfect squared rectangle with both sides divisible by $m$.\upr
+
+\pf A square is a rectangle, so one inequality is clear. For the other let a primitive perfect $W\times H$ rectangle $R$ with $m\mid W$, $m\mid H$ and $k$ nonmultiples be given. Let $S$ be a large multiple of $m$. Choose multiples $a,b$ of $m$ with $|a-S/2|,|b-S/2|\le W+H+m$ and $a+W<S$, $b+H<S$, and put $c=S-W-a$, $d=S-H-b$.
+Place $R$ in the square of side $S$ with its lower left corner at $(a,b)$, and extend its sides like a pinwheel. The rest of the square consists of four rectangles
+\[ (a+W)\times b,\qquad c\times(b+H),\qquad (W+c)\times d,\qquad a\times(H+d). \]
+All these sides are divisible by $m$ and equal to $S/2+O(W+H+m)$. Divide the four rectangles by $m$. By the filling lemma \cite[Lemma~1]{17} with $N=\lfloor S/(2m)\rfloor$ and $X=\varnothing$ they can be tiled at once by different squares, if $S$ is large, and all sides are at least $N^{0.995}$. Multiply by $m$. The new tiles are different multiples of $m$, larger
+than all tiles of $R$ if $S$ is large. So the square of side $S$ is perfect, it has $k$ nonmultiples, and its sides have gcd $1$, because those of $R$ do. \pmark
+
+So the two sets of possible numbers are equal, not only their minima. They are not empty: for every $m$ there are such squares, for example with a unit square in place of~$R$ (then one adds that square in the same way). In Lean the new tiles avoid those of $R$ because the filling lemma gets a set $X$ of forbidden sides.
+
+\lead{Example.} The rectangle $1040\times1048$ has a perfect dissection of order $18$ with sides
+\[ 4,20,29,33,37,70,72,78,92,112,132,150,257,273,298,477,485,563 .\]
+Its gcd is $1$, and exactly twelve sides are not divisible by $4$: $29$, $33$, $37$, $70$, $78$, $150$, $257$, $273$, $298$, $477$, $485$, $563$. With lower left corner after the side, the tiles are
+$563\,(0,0)$, $477\,(563,0)$, $92\,(563,477)$, $112\,(655,477)$, $273\,(767,477)$, $485\,(0,563)$, $78\,(485,563)$, $72\,(563,569)$, $20\,(635,569)$, $132\,(635,589)$, $150\,(485,641)$, $70\,(635,721)$, $33\,(705,721)$, $29\,(738,721)$, $4\,(738,750)$, $298\,(742,750)$, $37\,(705,754)$, $257\,(485,791)$.
+So some primitive perfect squared square with side divisible by $4$ has exactly twelve nonmultiples of $4$.
+By Theorem~4.3 the least number is therefore ten, eleven or twelve. All this is verified in Lean (\lean{least_nonmult_four}, \lean{Witness.twelve_four_rect}, \lean{Witness.twelve_four_square}).
+
 \stitle{8}{Large primes}
 
-The bound ten does not grow with $p$. A bound that does comes from counting spanning trees. Conway \cite{14} proved in 1964, as reported in \cite{12}, that a dissection of
-a $p\times q$ rectangle into integer squares whose sides have gcd one has at least $\log_2\max\{p,q\}$ tiles. Kenyon \cite{11} gave a proof by spanning trees for rectangles in lowest terms. In this section equal tiles are allowed.
+The bound ten does not grow with $p$. We now prove a bound that does. In this section equal tiles are allowed.
 
-\thm{8.1}{modulus_bound, prime_le, prime_lt_two_pow, delete_factor_le}
-Let a $W\times H$ rectangle be dissected into squares with integer sides and corners. Let $g$ be the gcd of the sides, $m\ge1$,
-and $k$ the number of sides not divisible by $m$.\\
-\textup{(a)} Suppose that $m$ divides $W$ or $H$, or that $W\equiv H\pmod m$ and $m$ divides the side of at least one tile. Then $m\mid Dg$ for some integer $D$ with
-$0<D\le\binom{k}{\lfloor k/2\rfloor}$.\\
-\textup{(b)} If, moreover, $m=p$ is a prime that does not divide all sides, then $p\le\binom{k}{\lfloor k/2\rfloor}<2^k$.\\
-\textup{(c)} Deleting $d$ tiles, but not all, from a dissected square multiplies the gcd of the sides by at most
-$\binom{d}{\lfloor d/2\rfloor}$.\upr
+\thm{8.1}{modulus_bound_rect, prime_le_rect, delete_factor_le_rect}
+Let a $W\times H$ rectangle be dissected into finitely many squares with integer sides and corners; equal squares are allowed. Let $g$ be the gcd of all sides, $m\ge2$ an integer, and $k$ the number of tiles, counted with multiplicity, whose side is not divisible by $m$.
+Suppose that $m$ divides $W$, or $H$, or the side of at least one tile.\\
+\textup{(a)} There is an integer $D$ with $0<D\le\binom k{\lfloor k/2\rfloor}$ and $m\mid Dg$.\\
+\textup{(b)} If $m=p$ is a prime that does not divide all sides, then $p\le\binom k{\lfloor k/2\rfloor}<2^k$.\\
+\textup{(c)} Deleting $d$ tiles, but not all, from any dissected rectangle multiplies the gcd of the sides by at most $\binom d{\lfloor d/2\rfloor}$.\upr
 
-\pf (a) Exchange the axes if necessary, so that $m\mid H$, or else $W\equiv H\pmod m$ and $H\le W$. Take the residues of the heights modulo $m$ as vertices.
-Each nonmultiple $i$ of $m$ is an edge of weight $1$ from the residue of $y_i$ to that of $y_i+i$, and the board is an edge of weight $-1$ from $0$ to
-$H$. For a real function $\varphi$ on the vertices let $\Delta_i$ and $\delta$ be its increments along tile $i$ and along the board, and put
-$Q(\varphi)=\sum_i\Delta_i^2-\delta^2$. Theorem~4.1, whose proof does not use that the sides differ, gives $\sum_i s_i\Delta_i=W\delta$, summed over the nonmultiples, of sides $s_i$.
+\lead{The idea.} Move the vertical and the horizontal lines of the dissection so that every tile stays a square. Only a change of scale can do this. If the lines may move only by an amount that depends on their position modulo $m$, then a multiple of $m$ keeps its size, and nothing can move at all.
+So a certain system of linear equations, one for each nonmultiple, has only the zero solution over the real numbers. Modulo $m$ the positions themselves are a solution. Hence $m$ divides a determinant, up to $g$, and the determinant is small.
 
-\emph{$Q$ is positive unless $\varphi$ is constant on each component.} If $m\mid H$, the board is a loop and $\delta=0$. Otherwise some
-tile is a multiple of $m$, so $\sum_i s_i^2<WH\le W^2$. By the Cauchy--Schwarz inequality
-$W^2\delta^2\le\sum_i s_i^2\cdot\sum_i\Delta_i^2$, hence $\sum_i\Delta_i^2>\delta^2$ if $\delta\ne0$.
+\lem{8.2 (RIGIDITY)}{Packed.rigid}
+Let the tiles have sides $s_i>0$ and lower left corners $(x_i,y_i)$. Let $\mathcal X$ be the set of all numbers $0$, $W$, $x_i$, $x_i+s_i$, and $\mathcal Y$ the set of all $0$, $H$, $y_i$, $y_i+s_i$. Let $f:\mathcal X\to\mathbb R$ and $h:\mathcal Y\to\mathbb R$ satisfy $f(0)=h(0)=0$ and
+\begin{equation}\label{staysquare}
+ f(x_i+s_i)-f(x_i)=h(y_i+s_i)-h(y_i)\qquad\text{for every tile }i.
+\end{equation}
+Then there is a real $\lambda$ with $f(x)=\lambda x$ on $\mathcal X$ and $h(y)=\lambda y$ on $\mathcal Y$.
 
-\emph{The determinant.} Fix $\varphi=0$ at one vertex of each component, and let $D$ be the determinant of the matrix of $Q$ in the remaining values.
-Then $D>0$. Without the board edge the form is larger, so its determinant is at least $D$. By the matrix-tree theorem that determinant counts certain
-spanning forests, all with the same number $r$ of edges. So $D\le\binom kr\le\binom k{\lfloor k/2\rfloor}$.
+\pf Subtract $\lambda x$ from $f$ and $\lambda y$ from $h$, where $\lambda=f(W)/W$. Condition \eqref{staysquare} stays true, and now $f(W)=0$. We show that $f=0$ and $h=0$. Let $z_i$ be the common value in \eqref{staysquare}. For real $t$ move each $x\in\mathcal X$ to $x+tf(x)$ and each $y\in\mathcal Y$ to $y+th(y)$. By \eqref{staysquare} tile $i$ is again
+a square, of side $s_i+tz_i$, in a rectangle $W\times(H+th(H))$. That tiles lie in the rectangle and do not overlap is expressed by finitely many inequalities $a\le b$ between elements of $\mathcal X$ or of $\mathcal Y$. If $a=b$, both move together; if $a<b$, the order stays for small $|t|$. So for small $|t|$ the moved tiles still lie in the rectangle without overlap, and
+\[ \sum_i(s_i+tz_i)^2\ \le\ W\bigl(H+t\,h(H)\bigr). \]
+Add the inequalities for $t$ and $-t$ and use $\sum_is_i^2=WH$. This leaves $2t^2\sum_iz_i^2\le0$, so all $z_i=0$.
 
-\emph{Divisibility.} The height itself, shifted to be $0$ at the fixed vertices, is a function modulo $m$ on the vertices. Its increments are $s_i$ along tile $i$ and
-$H$ along the board. In the second case $H\equiv W$; in the first the board is a loop. By the law of a class, Theorem~4.2(b), which does not need different sides either, the matrix of $Q$ sends this function to $0$ modulo $m$. Multiply by the adjugate matrix: $D$ times the function is
-$0$, so $m\mid Ds_i$ for every nonmultiple, and for all other tiles anyway. Hence $m\mid Dg$.
+Now $f(x_i+s_i)=f(x_i)$ for every tile. From a point of $\mathcal X$ walk to the left through tiles, always from the right side of a tile to its left side, until $x=0$: this is possible, since on the left of the left side of a tile, and of the line $x=W$, there is again a tile that ends there. So $f=0$. In the same way $h=0$. \pmark
 
-(b) Here $p\nmid g$, so $p\mid D$. (c) Let $m$ be the gcd of the remaining sides. It divides the side of at least one tile, the board is a square, and at most $d$ sides are nonmultiples of $m$. By (a),
-$m/g$ divides some $D\le\binom d{\lfloor d/2\rfloor}$.\pmark
+\textit{Proof of Theorem 8.1.}\ \emph{The matrix.} Let $\overline{\mathcal X}$ be the set of nonzero residue classes modulo $m$ that contain elements of $\mathcal X$, and $\overline{\mathcal Y}$ the same for $\mathcal Y$. Let $A$ be the integer matrix with one row for each nonmultiple $i$ and one column for each element of $\overline{\mathcal X}$ and of $\overline{\mathcal Y}$. Applied to a pair of functions $(f,h)$ on
+$\overline{\mathcal X}$ and $\overline{\mathcal Y}$, extended by $f(0)=h(0)=0$, it gives in row $i$
+\[ f(x_i+s_i)-f(x_i)-h(y_i+s_i)+h(y_i) ,\]
+where every argument stands for its residue class.
 
-The Lean proof has the same steps, but replaces the matrix-tree theorem by a Cauchy--Binet sum over determinants that are $0$ or $\pm1$.
+\emph{Its columns are independent.} Let $A(f,h)=0$ for real $f,h$. Regard $f$ and $h$ as functions on $\mathcal X$ and $\mathcal Y$. Then \eqref{staysquare} holds for the nonmultiples. It holds for the other tiles too, with $0$ on both sides. By Lemma~8.2, $f(x)=\lambda x$ and $h(y)=\lambda y$. If $m$ divides $s_i$, then $\lambda s_i=f(x_i+s_i)-f(x_i)=0$. If $m\mid W$, then $\lambda W=f(W)=f(0)=0$, and likewise for $H$.
+In each case $\lambda=0$, so $f=0$ and $h=0$.
 
-\lead{What it adds.} Since $\binom{10}5=252$, a prime $p>252$ that divides the board or a tile of a primitive perfect squared square has
-at least eleven nonmultiples. For smaller primes Theorem~1.2 is as good or better. For eight deletions (c) gives only the factor
-$\binom84=70$, where Theorem~1.3 gives~$2$; the interest of (c) is in many deletions.
+\emph{A small determinant.} So the number $c$ of columns is at most $k$, and some $c$ rows form a square matrix $B$ with $\det B\ne0$. Let $D=|\det B|$, with $D=1$ if $c=0$. Let $a$ be the number of columns of $B$ that belong to $\overline{\mathcal X}$. Expand $\det B$ by Laplace's rule along these $a$ columns: it is a sum of $\binom ca$ products, each of an $a\times a$ minor of the left part and a $(c-a)\times(c-a)$ minor of the
+right part. In the left part every row has at most one entry $1$, at most one entry $-1$, and otherwise zeros; the same holds in the right part. Every minor of such a matrix is $0$, $1$ or $-1$: if some row has at most one nonzero entry, expand along it; otherwise all rows have sum $0$. Hence $D\le\binom ca\le\binom c{\lfloor c/2\rfloor}\le\binom k{\lfloor k/2\rfloor}$.
 
-\lead{The conditions.} Some condition is needed in (b): if $p$ divides neither the board nor any tile, then $k$ is the number of all tiles, and $p$ can be any large prime.
-For rectangles it is enough that $p$ divides the side of some tile, with a weaker bound:
+\emph{Divisibility.} Let $v$ be the integer vector of the residues themselves, the class of $x$ at $x$ and the class of $y$ at $y$. In row $i$ of $Av$ stands $s_i-s_i\equiv0\pmod m$. So $Bv\equiv0$, and multiplication by the adjugate matrix of $B$ gives $Dv\equiv0\pmod m$. Hence $m\mid Dx$ for every $x\in\mathcal X$, so $m\mid D\bigl((x_i+s_i)-x_i\bigr)=Ds_i$ for every tile, and $m\mid Dg$. This is (a).
 
-\thm{8.2}{prime_lt_sq, prime_lt_four_pow}
-Let a prime $p$ divide the side of at least one tile in a dissection of a $W\times H$ rectangle as in Theorem~8.1, but neither $W$ nor $H$. Then
-$p<\binom{k}{\lfloor k/2\rfloor}^2<4^k$.\upr
+(b) Here $p\nmid g$, so $p\mid D$. The set of nonmultiples is not empty, so $\binom k{\lfloor k/2\rfloor}<2^k$.
 
-\pf Take the graph of the nonmultiples as above, without the board edge. Its vertices $0$ and $H$ are different, since $p\nmid H$. They lie in one component: otherwise
-Theorem~4.1 with the indicator function of the component of $H$ gives $0=W$. A \emph{spanning forest} consists of a spanning tree in each component. Let $\tau$ be the number of
-spanning forests, and $\sigma$ their number after the vertices $0$ and $H$ are identified. Let $\tau',\sigma'$ be the same numbers for the other axis.
+(c) Let $m$ be the gcd of the remaining sides. If $m=1$, there is nothing to prove. Otherwise $m$ divides the side of at least one tile, and at most $d$ tiles are nonmultiples of $m$. By (a), $m/g$ divides some $D$ with $0<D\le\binom d{\lfloor d/2\rfloor}$. \pmark
 
-\emph{A congruence.} Let $L$ be the Laplace matrix of the graph with the row and column of $0$, and of one vertex in every other component, removed. So $\det L=\tau$, and the diagonal entry of the
-adjugate matrix at $H$ is $\sigma$. The heights, shifted to be $0$ at the removed vertices, form a vector $h$ modulo $p$. By Theorem~4.2(b), $Lh\equiv We_H$, where $e_H$ is the unit vector at $H$. Multiply by the
-adjugate and read off the entry at $H$: $\tau H\equiv\sigma W\pmod p$. For the other axis $\tau'W\equiv\sigma'H$. Since $p\nmid WH$, we get $p\mid\tau\tau'-\sigma\sigma'$.
+\lead{The Lean proof} has the same steps. For the determinant it does not use Laplace's rule: it splits every row into its two parts and expands over the choice of parts. A choice contributes $0$ unless exactly $a$ rows take the first part, and otherwise $0$ or $\pm1$. Version~6 of this paper had weaker statements, for example the bound $\binom k{\lfloor k/2\rfloor}^2$ for a prime that divides a tile of a rectangle but neither $W$ nor~$H$; their proofs in Lean count spanning trees and remain in the project.
+We also computed the matrix exactly for $26$ perfect rectangles of orders $9$ to $21$ and all $m$ that satisfy the hypothesis, $1446$ pairs, in $1014$ of which $m$ divides neither $W$ nor~$H$. The columns were always independent, and the determinant satisfied the bound and the divisibility.
 
-\emph{An inequality.} Over the real numbers $\tau/\sigma$ is the least value of $\sum_i\Delta_i^2$ among all $\varphi$ with $\varphi(H)-\varphi(0)=1$. For such $\varphi$, as in the
-proof above, $W^2\le\sum_i s_i^2\cdot\sum_i\Delta_i^2$, and $\sum_i s_i^2<WH$ because some tile is a multiple of $p$. So
-$\tau/\sigma>W/H$, and likewise $\tau'/\sigma'>H/W$. Hence $0<\tau\tau'-\sigma\sigma'<\tau\tau'\le\binom{k}{\lfloor k/2\rfloor}^2$.\pmark
+\lead{What it adds.} Since $\binom{10}5=252$, a prime $p>252$ that divides $W$, $H$ or a tile of a primitive perfect squared rectangle has at least eleven nonmultiples. For squares and smaller primes Theorem~1.2 is as good or better. For eight deletions (c) gives only the factor
+$\binom84=70$, where Theorem~1.3 gives~$2$; the interest of (c) is in many deletions, and in rectangles.
 
-The Lean proof has the same steps, with a determinant and its adjugate in place of the spanning forests.
+\lead{The hypothesis.} It was used only to get $\lambda=0$. It is enough that two different elements of $\mathcal X$, or of $\mathcal Y$, are congruent modulo $m$. Some hypothesis is needed: if $m$ is larger than $W$ and $H$, all tiles count and $m$ is arbitrary.
 
-\lead{How good is it?} For rectangles with equal tiles allowed, the logarithm is the right order. For $m\ge3$, Kenyon \cite{11} tiles the $(m-1)\times m$ rectangle with fewer than
-$2+C\log_2m$ integer squares, for a constant $C$. Their gcd is $1$ and $m$ divides one side of the board. We know no such family of perfect squared squares.
+\lead{How good is it?} If equal tiles are allowed, the bound is attained for $k=2$ by two unit squares side by side ($p=2$), and for $k=3$ by the $3\times2$ rectangle with tiles $2,1,1$ ($p=3$). The bound in (c) is attained for $d=2$ by the same rectangle, where deleting the two unit squares gives the factor~$2$, and for $d=3$ by the $4\times3$ rectangle with tiles $3,1,1,1$, factor~$3$. The logarithm is the right order: for $m\ge3$, Kenyon \cite{11} tiles the $(m-1)\times m$ rectangle with fewer than
+$2+C\log_2m$ integer squares, for a constant $C$. Their gcd is $1$ and $m$ divides one side of the board. We know no such family of perfect squared rectangles.
 
-\lead{Credit.} Conway's theorem \cite{14,12} has the same condition as ours, a gcd of the tiles, and counts all tiles. Kenyon's proof \cite{11} shows the step on which
-Theorem~8.1 rests: for a $p\times q$ rectangle in lowest terms, $p<q$, Kirchhoff's formula gives the network of all tiles at least $q$ spanning trees, and it has fewer than $2$ to the number of tiles. Fomin \cite{15} proved that a planar multigraph with $n$ edges has at most
-$\tau^n$ spanning trees with $\tau\approx1.8637$, which improves Conway's bound. What differs here is that only the nonmultiples of $m$ are counted. For this the heights are taken modulo $m$ and the
-board becomes an edge of weight $-1$. The deletion factor in (c) follows. We did not find these statements in the literature, but our
-search was limited, and we make no claim of priority. Our graph need not be planar, because different heights are identified, so Fomin's bound does not apply directly. We do not know
-whether his constant can replace the $2$ in $2^k$.
+\lead{Credit.} Conway proved in 1964 \cite{14}, as reported in \cite{12}, that a dissection of a $p\times q$ rectangle into integer squares whose sides have gcd one has at least $\log_2\max\{p,q\}$ tiles. Kenyon \cite{11} gave a proof by spanning trees for rectangles in lowest terms. Fomin \cite{15} proved that a planar multigraph with $n$ edges has at most
+$\tau^n$ spanning trees with $\tau\approx1.8637$, which improves Conway's bound. Perrier \cite{16} encodes a tiling by $n$ squares in a matrix with two blocks, one for each axis. He proves that its kernel has dimension one, by the
+area function of the second proof of Theorem~2.2, and derives from the total unimodularity of the blocks that the least common denominator of the sides is at most~$2^n$. Lemma~8.2 is his theorem on the kernel in other words, here with a proof by motion like that of Theorem~2.2, and the determinant step is also as in his paper. That the minors are $0$ or $\pm1$ is well known.
+These results count all tiles. What is added here is that the lines move only as functions of their residues modulo~$m$. Then only the nonmultiples of $m$ count, and the deletion factor in (c) follows. We did not find these statements in the literature, but our
+search was limited, and we make no claim of priority. We do not know whether Fomin's constant can replace the $2$ in $2^k$.
 
 \stitle{9}{What is open}\label{open}
 
-\lead{Multiples of four.} We do not know whether nine is attained in Theorem~1.2(d), nor whether nine deletions can multiply the gcd by~$4$.
+\lead{Multiples of four.} Is ten attained in Theorem~1.2(d)? The smallest number in the catalogues is $11$, in a square of side $439$ and order~$27$. If $4\mid n$, the minimum is ten, eleven or twelve, by Theorems 4.3 and~7.4.
 
-\lead{Primes from five on.} Theorem~1.2 gives ten, and we do not know the exact minimum for any of these primes. It is probably larger. For $p>252$ it is at least eleven, by Theorem~8.1 if $p$ divides the board or a tile; otherwise all tiles count, and there are at least $21$ \cite{4}. In the $47{,}404$ squares of the catalogues \cite{1} of simple squares of orders $21$ to $29$ and compound squares of orders $24$ to $33$ (\texttt{probes/catalogue.py}) the
+\lead{Nine deletions.} They can multiply the gcd by $3$ and never by $4$ or by a prime $p\ge5$. Can the factor be $6$ or~$9$?
+
+\lead{Primes from five on.} Theorem~1.2 gives ten, and we do not know the exact minimum for any of these primes. For $p>252$ it is at least eleven, by Theorem~8.1 if $p$ divides the board or a tile; otherwise all tiles count, and there are at least $21$ \cite{4}.
+\emph{A computation, not verified in Lean, gives at least twelve for every prime $p\ge5$}, for squares and for rectangles with both sides divisible by~$p$. It continues the search of Section~6 to ten and eleven tiles. A few graphs are left, and they are excluded by the area, by Lemma~4.4 applied at single heights, and by lifting the residues to integers. Each of the two searches with eleven tiles was run once, by one program (\texttt{probes/eleven-tiles/}). In the $47{,}404$ squares of the catalogues \cite{1} of simple squares of orders $21$ to $29$ and compound squares of orders $24$ to $33$ (\texttt{probes/catalogue.py}) the
 smallest numbers of nonmultiples are, for squares with $p\mid n$ and with $p\nmid n$
 respectively, $14$ and $14$ for $p=5$, $15$ and $13$ for $p=7$, and $16$ and $17$ for $p=11$.
-Lean checks one square for each of these six numbers (\texttt{TileGcd/Catalogue.lean}), so they are upper bounds for the minima. That no square in the catalogues has fewer is not checked in Lean.
+Lean checks one square for each of these six numbers (\texttt{TileGcd/Catalogue.lean}), so they are upper bounds for the minima. That no square in the catalogues has fewer is not checked in Lean. By Theorem~7.4 rectangles give upper bounds too: for $p=13$ and $p\mid n$ at most $15$, from a $1547\times1677$ rectangle of order~$20$, and for $p=17$ and $p\mid n$ at most $17$, from a $323\times357$ rectangle of order~$18$ (both computed).
 
 \lead{Rectangles.} The exact minimum over all primitive rectangles is proved here for $p=2$ and $p=3$.
 A computation that is not verified in Lean (\texttt{probes/rect.py}, \texttt{notes/rect.md}) indicates that the
-values in the table of Section~7 are also the minima for $p=5,7,11$. It is also open whether ten is attained in Theorem~7.3(a) for $m=4$, and six in Theorem~7.3(b); there only the case $p\nmid W$ is left, by Theorem~6.2.
+values in the table of Section~7 are also the minima for $p=5,7,11$. It is also open whether ten is attained in Theorem~7.3(a) for $m=4$. In Theorem~7.3(b) six is not attained: a computation on one axis, not verified in Lean, excludes six and seven if $p\nmid W$, and for $p\mid W$ there are at least ten by Theorem~6.2. A formal proof would need a version of the search in Section~6 for rectangles: with the shorter side of the board on the search axis, the width as a separate unknown, and a tile as wide as the shorter side treated apart from the board edge. Whether eight is attained is open.
 
 \stitle{10}{Lean verification and old numbers}\label{lean}
 
-The formalization, \href{https://github.com/Sinity/tile-gcd}{github.com/Sinity/tile-gcd}, uses Lean~4.37.1 and Mathlib~4.37.1 \cite{9}. The file
-\texttt{Challenge.lean} contains the definitions and the statements, without proofs, and is short enough to read. The definitions are \lean{Rect} and \lean{nonmult}, and for Section~8, where equal
+The formalization, \href{https://github.com/Sinity/tile-gcd}{github.com/Sinity/tile-gcd}, uses Lean~4.37.1 and Mathlib~4.37.1 \cite{9}. The files
+\texttt{Challenge.lean} and \texttt{lean-tile-primes/TilePrimesChallenge.lean} contain the definitions and the statements, without proofs, and are short enough to read. The second has Theorems 1.2(d), 1.3(b), 4.5, 7.4 and~8.1, Lemmas 4.4 and~8.2 and the example with twelve nonmultiples of~$4$; Theorem~7.4 also uses the filling lemma from the Lean proof of~\cite{17}. The definitions are \lean{Rect} and \lean{nonmult}, and for Section~8, where equal
 sides are allowed, \lean{Repeated.SquareTiling} and \lean{Repeated.nonmult}. The statements about examples give the board, the
 order and, where this paper lists them, the sides that are not multiples of $m$; the
 coordinates are in the proof files. The examples are checked by kernel evaluation of containment, separation and area.
 
 Lemmas 5.1 and~6.1 and Theorem~5.2 are about the structure
-\lean{Net} in \texttt{TileGcd/Graph.lean} and are not restated in the challenge file. The
-hand argument for three and four edges in Section~6 is an illustration and not a separate Lean lemma. The strict bound $2^k$ in Theorem~8.1(b) is
-stated in Lean for squares; for rectangles it follows from the binomial bound. The six squares for $p=5,7,11$ in Section~\hyperref[open]{9} are in \texttt{TileGcd/Catalogue.lean} and, like \lean{Packed.rational}, not restated in the challenge file.
-The other computations in Section~\hyperref[open]{9} are not in Lean.
+\lean{Net} in \texttt{TileGcd/Graph.lean} and are not restated in the challenge files. The
+hand argument for three and four edges in Section~6 is an illustration and not a separate Lean lemma. The six squares for $p=5,7,11$ in Section~\hyperref[open]{9} are in \texttt{TileGcd/Catalogue.lean} and, like \lean{Packed.rational}, not restated in the challenge files.
+The other computations in Section~\hyperref[open]{9} are not in Lean; their programs are in \texttt{probes/}.
 
-For every theorem named in this paper Lean reports only the axioms
+For every theorem with a Lean name in this paper Lean reports only the axioms
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. There is no \texttt{native\_decide}. The README of the repository says how to build the project.
 
 The last column of the table gives the numbers in version~5 (Hexagon 2612.05700) of \emph{The tile gcd of perfect squared rectangles under deletion}, which this paper continues, and, marked O, the places in version~2 of
@@ -1133,15 +1181,15 @@ The last column of the table gives the numbers in version~5 (Hexagon 2612.05700)
 \toprule
 {\sffamily\bfseries Here}&{\sffamily\bfseries Lean name (namespace \texttt{TileGcd})}&{\sffamily\bfseries Before}\\\midrule
 1.1 & \lean{delete_seven} & 1.1\\
-1.2 & \lean{eight_nine}, \lean{nine_ten}, \lean{ten_nonmult}, \lean{nine_nonmult_four}; also \lean{eight_nonmult_modulus} & 1.3, 1.5, O; (d) new\\
-1.3 & \lean{delete_eight_double}; for odd primes alone \lean{delete_eight} & 1.4, weaker\\
-1.4 & \lean{Witness.eight_deletions_change}, \lean{Witness.nine_odd}, \lean{Witness.nine_deletions_change}, \lean{Witness.ten_deletions_change} & 1.2, 1.5, O\\
+1.2 & \lean{eight_nine}, \lean{nine_ten}, \lean{ten_nonmult}, \lean{ten_nonmult_four_square}; also \lean{eight_nonmult_modulus} & 1.3, 1.5, O\\
+1.3 & \lean{delete_eight_double}, \lean{delete_nine_not_four}; for odd primes alone \lean{delete_eight} & 1.4, weaker\\
+1.4 & \lean{Witness.eight_deletions_change}, \lean{Witness.nine_odd}, \lean{Witness.nine_odd_order}, \lean{Witness.nine_deletions_change}, \lean{Witness.ten_deletions_change} & 1.2, 1.5, O\\
 2.1 & \lean{scale}, \lean{transfer} & 2.1\\
 2.2 & \lean{exists_rect}, \lean{Packed.rational} & 2.2, O 4\\
 3.1, 3.2 & \lean{eight_nonmult_of_dvd}, \lean{eight_nine} & O 2, O 3\\
 Figs.~1, 3 & \lean{Witness.four_witnesses} (Figure 3) & O, Figs.~1, 2\\
 4.1, 4.2 & \lean{potential}, \lean{level_law}, \lean{class_law} & 3.1, 3.2\\
-4.3 & \lean{ten_nonmult_four}, \lean{nine_nonmult_four} & new\\
+4.3 to 4.5 & \lean{ten_nonmult_four}, \lean{corner_law}, \lean{ten_nonmult_four_square} & new\\
 Figure 4 & \lean{Witness.level_sums}, \lean{Witness.surrounded} & Figure 3\\
 5.1, 5.2 & \lean{net_zero}, \lean{net_one}, \lean{nine_le_of_net}, \lean{ten_le_of_net} & 4.1, 4.2\\
 5.3 & \lean{nine_nonmult_of_dvd}, \lean{nine_nonmult_of_not_dvd}, \lean{Witness.nine_rect} & 4.3\\
@@ -1155,8 +1203,11 @@ Figure 4 & \lean{Witness.level_sums}, \lean{Witness.surrounded} & Figure 3\\
 7.2 & \lean{Witness.sharp_two}, \lean{Witness.three_deletions_change} & 6.2\\
 7.3 & \lean{eight_nonmult_of_dvd}, \lean{ten_nonmult_four}, \lean{six_nonmult_rect}, \lean{card_mod_three}, \lean{five_nonmult_of_three} & 6.3; 6 in (a)\\
 Table, \S7 & \lean{Witness.witness_three}, and the same for \lean{five}, \lean{seven}, \lean{eleven} & Table, \S6\\
-8.1 & \lean{Repeated.modulus_bound}, \lean{Repeated.prime_le}, \lean{Repeated.prime_lt_two_pow}, \lean{Repeated.delete_factor_le} & 7.1\\
-8.2 & \lean{Repeated.prime_lt_sq}, \lean{Repeated.prime_lt_four_pow} & 7.2\\
+7.4 & \lean{least_nonmult}, \lean{squareCounts_eq}, \lean{exists_square}; example \lean{Witness.twelve_four_rect}, \lean{Witness.twelve_four_square} & new\\
+8.1 & \lean{Repeated.modulus_bound_rect}, \lean{Repeated.prime_le_rect}, \lean{Repeated.delete_factor_le_rect} & 7.1, 7.2, weaker\\
+8.2 & \lean{Packed.rigid} & new\\
+Before 8.1 & \lean{Repeated.modulus_bound}, \lean{Repeated.prime_le}, \lean{Repeated.prime_lt_two_pow}, \lean{Repeated.delete_factor_le} & 7.1\\
+ & \lean{Repeated.prime_lt_sq}, \lean{Repeated.prime_lt_four_pow} & 7.2\\
 \S9 & \lean{Catalogue.five_dvd} and five more & \S8\\
 Figs.~5, 6, 7 & & Figs.~4, 1, 5\\
 \bottomrule
@@ -1168,7 +1219,7 @@ Figs.~5, 6, 7 & & Figs.~4, 1, 5\\
 \bibentry{3}{C.~J.~Bouwkamp, \href{https://dwc.knaw.nl/DL/publications/PU00018294.pdf}{\emph{On the dissection of rectangles into squares, II}}, Proc.\ Kon.\ Ned.\ Akad.\ Wetensch. \textbf{50} (1947), 58--71.}
 \bibentry{4}{A.~J.~W.~Duijvestijn, \href{https://doi.org/10.1016/0095-8956(78)90041-2}{\emph{Simple perfect squared square of lowest order}}, J.\ Combin.\ Theory Ser.~B \textbf{25} (1978), 240--243.}
 \bibentry{5}{Sinity, \href{https://hexagonmath.org/2612.05700v2}{\emph{The tile gcd of perfect squared rectangles under deletion}}, version~3, Hexagon 2612.05700v2, 2026.}
-\bibentry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{\emph{Odd tiles in a perfect squared square}}, Hexagon 2612.05367, version~2, 2026. Lean proof: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
+\bibentry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{\emph{Odd tiles in a perfect squared square}}, Hexagon 2612.05367, version~2, 2026.}
 \bibentry{7}{M.~Dehn, \href{https://doi.org/10.1007/BF01444289}{\emph{\"Uber Zerlegung von Rechtecken in Rechtecke}}, Math.\ Ann. \textbf{57} (1903), 314--332.}
 \bibentry{8}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{\emph{Tiling rectangles and the plane using squares of integral sides}}, Mathematics \textbf{12}(7) (2024), 1027.}
 \bibentry{9}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
@@ -1178,10 +1229,12 @@ Figs.~5, 6, 7 & & Figs.~4, 1, 5\\
 \bibentry{13}{C.~Freiling and D.~Rinne, \href{https://intlpress.com/site/pub/files/_fulltext/journals/mrl/1994/0001/0005/MRL-1994-0001-0005-a003.pdf}{\emph{Tiling a square with similar rectangles}}, Math.\ Res.\ Lett. \textbf{1} (1994), 547--558.}
 \bibentry{14}{J.~H.~Conway, \emph{Mrs Perkins's quilt}, Proc.\ Cambridge Philos.\ Soc. \textbf{60} (1964), 363--368. Not seen by us; cited after \cite{12}.}
 \bibentry{15}{D.~Fomin, \href{https://arxiv.org/abs/2103.10523}{\emph{Elementary proof for the bounds of the complexity of a planar multigraph and the size of a prime rectangular squaring}}, arXiv:2103.10523, 2021.}
+\bibentry{16}{P.~Perrier, \href{https://arxiv.org/abs/2605.01944}{\emph{An algebraic approach to the arithmetic of square tilings}}, arXiv:2605.01944v2, 2026.}
+\bibentry{17}{Sinity, \href{https://hexagonmath.org/2612.06070}{\emph{One square of each size, and other tilings by different squares}}, version~8, Hexagon 2612.06070, 2026. Lemma~1 is proved in Lean.}
 \provenance{Sinity directed the project. The mathematics, the Lean formalization, the computations and
 this text were produced by AI systems: OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude
-(Fable~5.2, Opus~5.5 and Opus~5.6). The correctness of the theorems rests on
-the Lean verification, whose scope Section~10 states; no human mathematical review has taken place. Code is released under
+(Fable~5.2, Opus~5.5 and Opus~5.6). The correctness of the theorems marked with a Lean name rests on
+the Lean verification, whose scope Section~10 states; the computations marked as such are not part of it; no human mathematical review has taken place. Code is released under
 Apache-2.0 and this paper under CC~BY~4.0.}
 \vspace{6pt}
 {\small\sffamily\color{muted}\textbf{MSC 2020:} 52C20 (primary); 05B45, 11A05, 68V15.\quad

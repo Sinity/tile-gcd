@@ -39,7 +39,9 @@ project:
     square; a prime that divides a tile but neither side of the rectangle is
     less than binom(k, k/2)^2 and 4^k. Deleting d tiles, not all, from a square
     multiplies the gcd by at most binom(d, d/2). Three statements check
-    numbers in the figures.
+    numbers in the figures. The 14 theorems new in version 7 of the paper, among
+    them the bound ten for the modulus 4 in squares, are in the project
+    lean-tile-primes in this repository, with a formalization.yaml of its own.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
@@ -85,9 +87,10 @@ status:
   scope: >-
     The 49 theorems listed in comparator.json, without hypotheses beyond those
     stated. Not formalized: exact minima for primes p >= 5; rectangle minima
-    beyond p = 2 and 3; whether nine is attained in
-    nine_nonmult_four; whether six is attained in six_nonmult_rect. The
-    computations about these in Section 9 of the paper are evidence only and no theorem depends on them.
+    beyond p = 2 and 3. The bound of nine_nonmult_four is not attained:
+    lean-tile-primes proves ten. The bound of six_nonmult_rect is not attained
+    either, by a computation that is not in Lean. The computations in Section 9
+    of the paper are evidence only and no theorem depends on them.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -244,19 +247,19 @@ alignment:
       lean: "TileGcd.five_nonmult_of_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 8.1(a)"
+    - source: "paper, Section 8, before Theorem 8.1"
       lean: "TileGcd.Repeated.modulus_bound"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 8.1(b)"
+    - source: "paper, Section 8, before Theorem 8.1"
       lean: "TileGcd.Repeated.prime_le"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 8.1(b)"
+    - source: "paper, Section 8, before Theorem 8.1"
       lean: "TileGcd.Repeated.prime_lt_two_pow"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 8.1(c)"
+    - source: "paper, Section 8, before Theorem 8.1"
       lean: "TileGcd.Repeated.delete_factor_le"
       module: "TileGcd"
       status: proved
@@ -264,11 +267,11 @@ alignment:
       lean: "TileGcd.delete_eight_two_pow"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 8.2"
+    - source: "paper, Section 8, before Theorem 8.1"
       lean: "TileGcd.Repeated.prime_lt_sq"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 8.2"
+    - source: "paper, Section 8, before Theorem 8.1"
       lean: "TileGcd.Repeated.prime_lt_four_pow"
       module: "TileGcd"
       status: proved
@@ -308,11 +311,11 @@ alignment:
       lean: "TileGcd.delete_eight_double"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 4.3(b) and Theorem 1.2(d)"
+    - source: "version 6 of the paper, Theorem 4.3(b); weaker than Theorem 4.5 of the present version"
       lean: "TileGcd.nine_nonmult_four"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 4.3(a)"
+    - source: "paper, Theorem 4.3"
       lean: "TileGcd.ten_nonmult_four"
       module: "TileGcd"
       status: proved
