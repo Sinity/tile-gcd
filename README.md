@@ -10,7 +10,7 @@ The numbers are side lengths. Left: Duijvestijn's square 110A of side 110 has gc
 
 The reason is a bound for each prime. In a *primitive* perfect squared square (sides with gcd 1), at least eight sides are odd, and at least nine if the side of the board is odd. For the prime 3, at least nine sides are not divisible by 3 if 3 divides the side of the board, and at least ten otherwise. These four bounds are sharp. For every prime from 5 on, at least **ten** sides are not divisible by it, and at least ten are not divisible by 4. So nine deletions never multiply the gcd by 4.
 
-Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/0e38c5e4-4469-4ef5-ac6c-c1a34dea7b72) · [Palomar registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=2). New in version 7:
+Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/440fd749-a427-4932-bca9-ed2a23ce13b7) · [Palomar registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=2). New in version 7:
 
 - At least ten sides are not divisible by 4; version 6 had nine.
 - If a prime divides a side of the board or of a tile, but not all sides, then it is at most C(*k*, ⌊*k*/2⌋), where *k* is the number of tiles whose side it does not divide. This now holds for every rectangle. The same holds for composite moduli, up to the gcd, and it bounds what deletions can do.
