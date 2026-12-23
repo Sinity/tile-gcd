@@ -58,7 +58,7 @@ sources:
   - title: "On the dissection of rectangles into squares, II"
     authors: ["C. J. Bouwkamp"]
     type: paper
-    relationship: background
+    relationship: adapts
     id: "https://dwc.knaw.nl/DL/publications/PU00018294.pdf"
     note: "Source of the 259 x 261 rectangle with three odd tiles, used as a witness."
   - title: "Über Zerlegung von Rechtecken in Rechtecke"
@@ -70,7 +70,7 @@ sources:
   - title: "Element parity counts in perfect squared squares, and the squaring.net catalogues"
     authors: ["Stuart E. Anderson"]
     type: other
-    relationship: background
+    relationship: adapts
     id: "https://www.squaring.net/sq/ss/s-pss.html"
     note: "Parity observations and the catalogued rectangles and squares used as witnesses."
   - title: "Odd tiles in a perfect squared square"
