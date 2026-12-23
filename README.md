@@ -10,7 +10,7 @@ The numbers are side lengths. Left: Duijvestijn's square 110A of side 110 has gc
 
 The reason is a bound for each prime. In a *primitive* perfect squared square (sides with gcd 1), every odd prime fails to divide at least **nine** sides, and at least eight sides are odd. For the prime 3 the exact minimum is nine if 3 divides the side of the board and ten otherwise.
 
-Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/95f589af-1a24-44a4-a80a-fd0239b32595) · [Palomar registry entry for version 4](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=1). New in version 5: the step from real to integer sides is proved in Lean, large primes have more nonmultiples, and at least five sides of a primitive rectangle are not divisible by 3.
+Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/95f589af-1a24-44a4-a80a-fd0239b32595) · [Palomar registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=2). New in version 5: the step from real to integer sides is proved in Lean, large primes have more nonmultiples, and at least five sides of a primitive rectangle are not divisible by 3.
 
 ## What is proved in Lean
 
@@ -24,7 +24,7 @@ All statements are in [`Challenge.lean`](Challenge.lean) (namespace `TileGcd`, 4
 | `nine_ten` | Primitive squares of side *n*: at least 9 nonmultiples of 3 if 3 ∣ *n*, at least 10 otherwise. |
 | `nine_nonmult_of_dvd`, `nine_nonmult_of_not_dvd` | The two cases of the bound nine. The first holds for primitive rectangles with both sides divisible by the odd prime; the second needs no primitivity. |
 | `potential`, `level_law`, `class_law` | The balance of signed sides along one axis, on which the proof rests. |
-| `exists_rect` | A dissection of a rectangle with real sides is, up to scaling, a dissection with integer sides and corners. |
+| `exists_rect` | For a dissection of a rectangle with real sides, one factor turns the sides of the rectangle and of all tiles into integers, and the tiles of these sides have a dissection with integer corners. |
 | `scale`, `transfer` | Every dissection is *g* times a primitive one; deletions transfer to the quotient. |
 | `three_nonmult`, `delete_two` | Rectangles: at least 3 nonmultiples of every modulus (primitive), and deleting ≤ 2 tiles never changes the gcd. |
 | `six_nonmult`, `six_nonmult_rect`, `five_nonmult_of_three`, `card_mod_three` | Primitive rectangles: at least 6 nonmultiples if *m* divides both sides, or if *p* ≥ 5 is prime and *W* ≡ *H* mod *p*; at least 5 nonmultiples of 3. For any rectangle, the number of sides not divisible by 3 is congruent to *WH* modulo 3. |
@@ -56,6 +56,15 @@ Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module. Comparat
 - The exact minima for rectangles beyond *p* = 2 and 3. `probes/rect.py` indicates 6, 7, 8 for *p* = 5, 7, 11.
 
 These scripts are exact computations but not formal proofs, and no theorem depends on them. `probes/levels.py` is a separate Python version of the search in the proof. The files in `notes/` are older working notes.
+
+## Related projects
+
+- [One square of each size](https://github.com/Sinity/one-square-of-each-size): one square of each side 1, 2, 3, … tiles a quarter-plane and a half-plane.
+- [More tilings by different squares](https://github.com/Sinity/more-square-tilings): unbounded regions, prescribed multiplicities, surfaces, and the squares 1, …, *n* in a small square.
+- [The small squares cannot stay together](https://github.com/Sinity/connected-squares): in a tiling of the plane by different squares, the squares 1, …, *n* cannot be connected for every *n* ≤ 25.
+- [Every triangle twice](https://github.com/Sinity/triangle-tilings): the plane tiled by equilateral triangles of sides 1, 2, 3, …, each side exactly twice.
+- [Consecutive squares in disjoint rectangles](https://github.com/Sinity/consecutive-squares): for every large *n* the squares 1, …, *n* can be split into at least two groups, each of at least two squares that tile a rectangle.
+- [Odd tiles in a perfect squared square](https://github.com/Sinity/odd-tiles): if the sides have gcd 1, at least eight tiles are odd, and at least nine if the side of the square is odd.
 
 ## Sources and contributions
 
