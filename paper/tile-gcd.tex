@@ -164,25 +164,26 @@
   \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
 \end{tikzpicture}}
 \makeatother
-\hypersetup{pdftitle={The tile gcd of perfect squared rectangles under deletion},pdfsubject={How many tiles of a perfect squared rectangle determine the gcd of the sides},pdfkeywords={perfect squared rectangles, perfect squared squares, gcd, Lean, Mathlib}}
-\field{TILINGS}\version{Version 5}\paperdate{22 December 2026}
-\shorttitle{The tile gcd under deletion}
+\hypersetup{pdftitle={Odd tiles and the gcd of a perfect squared square},pdfsubject={How many tiles of a perfect squared square are not divisible by a prime},pdfkeywords={perfect squared squares, perfect squared rectangles, parity, gcd, Lean, Mathlib}}
+\field{TILINGS}\version{Version 6}\paperdate{23 December 2026}
+\shorttitle{Odd tiles and the gcd of a perfect squared square}
 \footlinks{\hyperref[lean]{Lean verification}\slashsep\hyperref[open]{Open questions}}
 \newcommand{\nm}{\operatorname{nm}}
 \begin{document}
-\papertitle[27]{The tile gcd of perfect squared\\rectangles under deletion}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
+\papertitle[27]{Odd tiles and the gcd\\of a perfect squared square}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
 {\small
 \lead{Abstract.}
 A perfect squared square is a square dissected into at least two squares of
-distinct integer sides. We prove that deleting any seven tiles never changes the
+distinct integer sides. We prove that deleting any seven of the tiles never changes the
 greatest common divisor of the sides. Seven is best possible: in a square
 of side $110$, deleting the eight odd tiles changes the gcd from $1$ to~$2$.
-The reason is a bound for each prime. If the sides have gcd one, then every odd
-prime fails to divide at least nine of them; for the prime $3$ the exact minimum is
-nine when $3$ divides the side of the board and ten otherwise. Hence eight deletions
+The reason is a bound for each prime. If the sides have gcd one, at least eight of them are odd, and
+at least nine if the side of the board is odd. At least nine are not divisible by $3$ if $3$ divides the side of the
+board, and at least ten otherwise. These four bounds are sharp. For every prime from $5$ on, at least ten sides are not
+divisible by it. Hence eight deletions
 can multiply the gcd only by a power of two. For rectangles, two deletions never change the
-gcd and three can. If the sides have gcd one and a prime $p$ divides a side of the board or of a tile, more than $\log_2p$ sides
-are not divisible by $p$ in a square, and more than half as many in a rectangle. All numbered theorems and the examples are verified in Lean~4 with Mathlib.\par}
+gcd and three can. We also bound a prime that divides the board or a tile by the number of sides that it does not divide.
+All numbered theorems and the examples are verified in Lean~4 with Mathlib.\par}
 
 \stitle{1}{Introduction}
 
@@ -199,138 +200,148 @@ missing entry can change the answer. In a perfect squared square, it takes eight
 \thmbox{THEOREM 1.1}{Deleting at most seven tiles from a perfect squared square never changes the gcd of the
 sides.\leanend{delete_seven}}
 
-\fig{1}{\begin{tikzpicture}[x=0.49091mm,y=0.49091mm]
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,0) rectangle ++(60,60);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (30.0,30.0) {60};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (60,0) rectangle ++(50,50);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (85.0,25.0) {50};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,60) rectangle ++(24,24);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (12.0,72.0) {24};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (24,60) rectangle ++(22,22);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (35.0,71.0) {22};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (46,60) rectangle ++(14,14);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (53.0,67.0) {14};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (67,73) rectangle ++(16,16);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (75.0,81.0) {16};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (46,74) rectangle ++(8,8);
-\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (50.0,78.0) {8};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (54,74) rectangle ++(6,6);
-\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (57.0,77.0) {6};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (83,77) rectangle ++(12,12);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (89.0,83.0) {12};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (24,82) rectangle ++(2,2);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (26,82) rectangle ++(28,28);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (40.0,96.0) {28};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,84) rectangle ++(26,26);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (13.0,97.0) {26};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (67,89) rectangle ++(4,4);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (92,92) rectangle ++(18,18);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (101.0,101.0) {18};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (60,50) rectangle ++(23,23);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (71.5,61.5) {23};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (83,50) rectangle ++(27,27);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (96.5,63.5) {27};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (60,73) rectangle ++(7,7);
-\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=white] at (63.5,76.5) {7};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (95,77) rectangle ++(15,15);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (102.5,84.5) {15};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (54,80) rectangle ++(13,13);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (60.5,86.5) {13};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (71,89) rectangle ++(21,21);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (81.5,99.5) {21};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (92,89) rectangle ++(3,3);
-\filldraw[draw=white,fill=jade,line width=0.6pt] (54,93) rectangle ++(17,17);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (62.5,101.5) {17};
-\draw[ink,line width=0.7pt] (0,0) rectangle (110,110);
-\end{tikzpicture}\hspace{12mm}\begin{tikzpicture}[x=0.17089mm,y=0.17089mm]
-\filldraw[draw=white,fill=paper,line width=0.6pt] (172,0) rectangle ++(144,144);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (244.0,72.0) {144};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,172) rectangle ++(78,78);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (39.0,211.0) {78};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (78,172) rectangle ++(57,57);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (106.5,200.5) {57};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (135,209) rectangle ++(36,36);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (153.0,227.0) {36};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (223,223) rectangle ++(93,93);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (269.5,269.5) {93};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (78,229) rectangle ++(33,33);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (94.5,245.5) {33};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (111,229) rectangle ++(24,24);
-\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (123.0,241.0) {24};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (0,250) rectangle ++(66,66);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (33.0,283.0) {66};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (66,250) rectangle ++(12,12);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (111,253) rectangle ++(9,9);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (120,253) rectangle ++(15,15);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (168,258) rectangle ++(3,3);
-\filldraw[draw=white,fill=paper,line width=0.6pt] (66,262) rectangle ++(54,54);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (93.0,289.0) {54};
-\filldraw[draw=white,fill=paper,line width=0.6pt] (120,268) rectangle ++(48,48);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (144.0,292.0) {48};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (0,0) rectangle ++(172,172);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (86.0,86.0) {172};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (172,144) rectangle ++(65,65);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (204.5,176.5) {65};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (237,144) rectangle ++(79,79);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (276.5,183.5) {79};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (135,172) rectangle ++(37,37);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (153.5,190.5) {37};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (171,209) rectangle ++(52,52);
-\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (197.0,235.0) {52};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (223,209) rectangle ++(14,14);
-\filldraw[draw=white,fill=jade,line width=0.6pt] (135,245) rectangle ++(23,23);
-\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=white] at (146.5,256.5) {23};
-\filldraw[draw=white,fill=jade,line width=0.6pt] (158,245) rectangle ++(13,13);
-\filldraw[draw=white,fill=jade,line width=0.6pt] (158,258) rectangle ++(10,10);
-\filldraw[draw=white,fill=jade,line width=0.6pt] (168,261) rectangle ++(55,55);
-\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (195.5,288.5) {55};
-\draw[ink,line width=0.7pt] (0,0) rectangle (316,316);
-\end{tikzpicture}}{Left: Duijvestijn's perfect squared square 110A, of side $110$ and order $22$ \cite{1,7}. Its
-eight odd tiles are green. Right: the perfect squared
-square 316A, of side $316$ and order $24$ \cite{1}. Its ten tiles not
-divisible by $3$ are green. The green tiles without a label have side $3$ on the left and sides $10$, $13$, $14$ on the right. Both
-green sets are as small as Theorems~1.3 and~1.5 allow.}
+The question is about one prime at a time. In a primitive dissection, a set of deleted tiles leaves only multiples of $p$ exactly when it
+contains all sides that $p$ does not divide. How many are there?
 
-\thm{1.2}{Witness.eight_deletions_change}
-Duijvestijn's perfect squared square 110A, of side $110$ and order $22$, is primitive.
-It has exactly eight odd tiles, and deleting them leaves sides with gcd $2$.\upr
+\thm{1.2}{eight_nine, nine_ten, ten_nonmult, eight_nonmult_modulus}
+In a primitive perfect squared square of side $n$,\\
+\textup{(a)} at least eight sides are odd if $n$ is even, and at least nine if $n$ is odd;\\
+\textup{(b)} at least nine sides are not divisible by $3$ if $3\mid n$, and at least ten if $3\nmid n$;\\
+\textup{(c)} for every prime $p\ge5$, at least ten sides are not divisible by $p$.\\
+The bounds in \textup{(a)} and \textup{(b)} are attained. Every modulus $m\ge2$, prime or not, fails to divide at least eight sides.\upr
 
-The question is about one prime at a time. For a set $S$ of sides and an
-integer $m\ge2$ write
-\[
-\nm_m(S)=\{\,i\in S: m\nmid i\,\}
-\]
-for the \emph{nonmultiples} of $m$. In a primitive dissection, deleting a set $D$
-leaves all sides divisible by $p$ exactly when $D$ contains $\nm_p(S)$. So the gcd
-survives every deletion of $k$ tiles as soon as each prime has more than $k$
-nonmultiples.
+\noindent\begin{minipage}{\linewidth}
+\noindent\begin{minipage}[t]{.487\linewidth}\centering
+\begin{tikzpicture}[x=0.618182mm,y=0.618182mm]
+\filldraw[fill=paper,draw=white,line width=.5pt] (0,0) rectangle ++(60,60);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (30,30) {60};
+\filldraw[fill=paper,draw=white,line width=.5pt] (60,0) rectangle ++(50,50);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (85,25) {50};
+\filldraw[fill=jade,draw=white,line width=.5pt] (60,50) rectangle ++(23,23);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (71.5,61.5) {23};
+\filldraw[fill=jade,draw=white,line width=.5pt] (83,50) rectangle ++(27,27);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (96.5,63.5) {27};
+\filldraw[fill=paper,draw=white,line width=.5pt] (0,60) rectangle ++(24,24);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (12,72) {24};
+\filldraw[fill=paper,draw=white,line width=.5pt] (24,60) rectangle ++(22,22);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (35,71) {22};
+\filldraw[fill=paper,draw=white,line width=.5pt] (46,60) rectangle ++(14,14);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{9.3}{13}\selectfont] at (53,67) {14};
+\filldraw[fill=jade,draw=white,line width=.5pt] (60,73) rectangle ++(7,7);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{6.2}{13}\selectfont] at (63.5,76.5) {7};
+\filldraw[fill=paper,draw=white,line width=.5pt] (67,73) rectangle ++(16,16);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{10.7}{13}\selectfont] at (75,81) {16};
+\filldraw[fill=paper,draw=white,line width=.5pt] (46,74) rectangle ++(8,8);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{6.2}{13}\selectfont] at (50,78) {8};
+\filldraw[fill=paper,draw=white,line width=.5pt] (54,74) rectangle ++(6,6);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{6.2}{13}\selectfont] at (57,77) {6};
+\filldraw[fill=paper,draw=white,line width=.5pt] (83,77) rectangle ++(12,12);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{8.0}{13}\selectfont] at (89,83) {12};
+\filldraw[fill=jade,draw=white,line width=.5pt] (95,77) rectangle ++(15,15);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{10.0}{13}\selectfont] at (102.5,84.5) {15};
+\filldraw[fill=jade,draw=white,line width=.5pt] (54,80) rectangle ++(13,13);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{8.7}{13}\selectfont] at (60.5,86.5) {13};
+\filldraw[fill=paper,draw=white,line width=.5pt] (24,82) rectangle ++(2,2);
+\filldraw[fill=paper,draw=white,line width=.5pt] (26,82) rectangle ++(28,28);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (40,96) {28};
+\filldraw[fill=paper,draw=white,line width=.5pt] (0,84) rectangle ++(26,26);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (13,97) {26};
+\filldraw[fill=paper,draw=white,line width=.5pt] (67,89) rectangle ++(4,4);
+\filldraw[fill=jade,draw=white,line width=.5pt] (71,89) rectangle ++(21,21);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (81.5,99.5) {21};
+\filldraw[fill=jade,draw=white,line width=.5pt] (92,89) rectangle ++(3,3);
+\filldraw[fill=paper,draw=white,line width=.5pt] (92,92) rectangle ++(18,18);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (101,101) {18};
+\filldraw[fill=jade,draw=white,line width=.5pt] (54,93) rectangle ++(17,17);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{11.3}{13}\selectfont] at (62.5,101.5) {17};
+\draw[ink,line width=.45pt] (0,0) rectangle (110,110);
+\end{tikzpicture}
 
-\thm{1.3}{nine_nonmult_odd, eight_nonmult_two, eight_nonmult_modulus}
-In a primitive perfect squared square, every odd prime fails to divide at least nine
-sides, and at least eight sides are odd. Hence every modulus $m\ge2$, prime or not,
-fails to divide at least eight sides.\upr
+\vspace{5pt}\orient{EVEN BOARD}\par
+{\sffamily\small Side 110\enspace$\cdot$\enspace22 tiles\enspace$\cdot$\enspace\textcolor{jade}{\bfseries 8 odd}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.487\linewidth}\centering
+\begin{tikzpicture}[x=0.489209mm,y=0.489209mm]
+\filldraw[fill=paper,draw=white,line width=.5pt] (0,0) rectangle ++(80,80);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (40,40) {80};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (80,0) rectangle ++(59,59);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (109.5,29.5) {59};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (80,59) rectangle ++(21,21);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{11.1}{13}\selectfont] at (90.5,69.5) {21};
+\filldraw[fill=paper,draw=white,line width=.5pt] (101,59) rectangle ++(38,38);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (120,78) {38};
+\filldraw[fill=paper,draw=white,line width=.5pt] (0,80) rectangle ++(26,26);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (13,93) {26};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (26,80) rectangle ++(19,19);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{10.0}{13}\selectfont] at (35.5,89.5) {19};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (45,80) rectangle ++(15,15);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{7.9}{13}\selectfont] at (52.5,87.5) {15};
+\filldraw[fill=paper,draw=white,line width=.5pt] (60,80) rectangle ++(14,14);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{7.4}{13}\selectfont] at (67,87) {14};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (74,80) rectangle ++(27,27);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (87.5,93.5) {27};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (60,94) rectangle ++(1,1);
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (61,94) rectangle ++(13,13);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{6.9}{13}\selectfont] at (67.5,100.5) {13};
+\filldraw[fill=paper,draw=white,line width=.5pt] (45,95) rectangle ++(16,16);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{8.5}{13}\selectfont] at (53,103) {16};
+\filldraw[fill=paper,draw=white,line width=.5pt] (101,97) rectangle ++(18,18);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{9.5}{13}\selectfont] at (110,106) {18};
+\filldraw[fill=paper,draw=white,line width=.5pt] (119,97) rectangle ++(20,20);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{10.6}{13}\selectfont] at (129,107) {20};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (26,99) rectangle ++(7,7);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{6.2}{13}\selectfont] at (29.5,102.5) {7};
+\filldraw[fill=paper,draw=white,line width=.5pt] (33,99) rectangle ++(12,12);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{6.3}{13}\selectfont] at (39,105) {12};
+\filldraw[fill=lacquer,draw=white,line width=.5pt] (0,106) rectangle ++(33,33);
+\node[inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (16.5,122.5) {33};
+\filldraw[fill=paper,draw=white,line width=.5pt] (61,107) rectangle ++(32,32);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (77,123) {32};
+\filldraw[fill=paper,draw=white,line width=.5pt] (93,107) rectangle ++(8,8);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{6.2}{13}\selectfont] at (97,111) {8};
+\filldraw[fill=paper,draw=white,line width=.5pt] (33,111) rectangle ++(28,28);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (47,125) {28};
+\filldraw[fill=paper,draw=white,line width=.5pt] (93,115) rectangle ++(24,24);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{12}{13}\selectfont] at (105,127) {24};
+\filldraw[fill=paper,draw=white,line width=.5pt] (117,115) rectangle ++(2,2);
+\filldraw[fill=paper,draw=white,line width=.5pt] (117,117) rectangle ++(22,22);
+\node[inner sep=0pt,text=muted,font=\sffamily\bfseries\fontsize{11.6}{13}\selectfont] at (128,128) {22};
+\draw[ink,line width=.45pt] (0,0) rectangle (139,139);
+\end{tikzpicture}
 
-\thm{1.4}{delete_eight}
+\vspace{5pt}\textcolor{lacquer}{\smallcapline{ODD BOARD}}\par
+{\sffamily\small Side 139\enspace$\cdot$\enspace23 tiles\enspace$\cdot$\enspace\textcolor{lacquer}{\bfseries 9 odd}}
+\end{minipage}
+
+\vspace{7pt}
+\figcaption{1}{The two bounds for odd sides are attained. Dark tiles have odd sides. Tiles of side below six carry no label; the odd ones
+among them are the tile of side~3 on the left and the tile of side~1 on the right. Left: Duijvestijn's square 110A \cite{1}. Right: the square listed in \cite{1} with the code beginning $80,59,21,38$.}
+\end{minipage}
+
+\thm{1.3}{delete_eight}
 Let $D$ be a set of at most eight tiles of a perfect squared square and $g$ the gcd of
-the sides. No odd prime $p$ satisfies $pg\mid\gcd(S\setminus D)$: eight deletions can
+the sides. No odd prime $p$ satisfies $pg\mid\gcd(S\setminus D)$, where $S$ is the set of all sides: eight deletions can
 multiply the gcd only by a power of two.\upr
 
-\thm{1.5}{nine_ten, Witness.nine_deletions_change, Witness.ten_deletions_change}
-In a primitive perfect squared square of side $n$, at least nine sides are not
-divisible by $3$ if $3\mid n$, and at least ten if $3\nmid n$. Both bounds are
-attained, on squares of side $1026$ and $316$.\upr
+\thm{1.4}{Witness.eight_deletions_change, Witness.nine_odd, Witness.nine_deletions_change, Witness.ten_deletions_change}
+There are primitive perfect squared squares\\
+\textup{(a)} of side $110$ and order $22$ with exactly eight odd sides, whose deletion leaves gcd $2$;\\
+\textup{(b)} of side $139$ and order $23$ with exactly nine odd sides;\\
+\textup{(c)} of side $1026$ and order $29$ with exactly nine sides not divisible by $3$, and of side $316$ and order $24$ with exactly ten. In both, deleting these
+sides leaves gcd $3$.\upr
 
-\lead{The idea.} The bound for the prime $2$ is from our earlier paper \cite{6}. For an odd prime $p$ we look at one axis only.
+\lead{The idea.} For the prime $2$ we count along rows and columns, whose cells have alternating signs (Section~3). For an odd prime $p$ we look at one axis only.
 Draw every height at which a tile begins or ends as a point, and every tile whose side is not divisible by $p$ as an edge
 from its lower to its upper height. If $p$ does not divide the side of the board, the board is one more edge, counted negatively.
 At each height the signed sides balance modulo~$p$. Over all heights in one residue class they even balance exactly, because a
 multiple of $p$ begins and ends in the same class. And no two edges have the same length. A finite search, valid for all odd primes at once,
-shows that no graph with these properties comes from eight or fewer tiles. Figure~3 shows one with nine.
+shows that no graph with these properties comes from eight or fewer tiles. Figure~4 shows one with nine. For $p\ge5$ nine tiles are excluded too, some of the graphs only by the area of the board.
 
-Sections 3 to~5 carry this out. Section~6 treats rectangles, where two deletions are the limit. Section~7
-shows by counting spanning trees that large primes need more than nine nonmultiples, and bounds the
+Sections 4 to~6 carry this out. Section~7 treats rectangles, where two deletions are the limit. Section~8
+shows by counting spanning trees that large primes need more nonmultiples, and bounds the
 factor that any number of deletions can bring into the gcd.
-Section~\hyperref[open]{8} lists what is open, and Section~\hyperref[lean]{9} says exactly what Lean checks.
+Section~\hyperref[open]{9} lists what is open, and Section~\hyperref[lean]{10} says what Lean checks. This paper joins two earlier ones;
+Section~\hyperref[lean]{10} has a table of the old numbers.
 
 \subsection*{Prior work}
 
@@ -340,15 +351,15 @@ and Anderson \cite{1} maintains large catalogues.
 
 Anderson's page on parity \cite{1} records that eight odd
 tiles is the smallest number seen on even boards and nine on odd boards, with an
-argument of DeVincentis modulo $4$; \cite{6} proves both. Brooks, Smith, Stone and
-Tutte \cite[(6.22)]{2} proved that at least three reduced sides of a perfect rectangle
+argument of DeVincentis modulo $4$. That congruence still allows four odd tiles on an even board and five on an odd one. Brooks, Smith, Stone and
+Tutte \cite[(6.22)]{2} proved that at least three sides of a perfect rectangle, divided by their gcd,
 are \emph{even}, which is about multiples of $2$, not nonmultiples. Balance at a
 height is Kirchhoff's current law in their network; what we add is to read it modulo
 $p$, where the multiples of $p$ disappear, and to sum it over residue classes. We
 searched arXiv, Hexagon, squaring.net and the web on 22~December 2026, and found no
 earlier statement about deleting tiles or about nonmultiples of an odd prime. We
-claim no priority beyond that search. The main step of Section~7, counting spanning trees, was used for squared rectangles by Conway \cite{15} and Kenyon \cite{12}, and
-the proof of Theorem~2.2 is essentially Kanel-Belov's \cite{11}.
+claim no priority beyond that search. The main step of Section~8, counting spanning trees, was used for squared rectangles by Conway \cite{14} and Kenyon \cite{11}, and
+the proof of Theorem~2.2 is essentially Kanel-Belov's \cite{10}.
 
 \stitle{2}{The model, and reduction to primitive dissections}
 
@@ -370,9 +381,15 @@ $|D'|\le|D|$ and $\gcd(S\setminus D)=g\cdot\gcd(S'\setminus D')$.\upr
 edge of the board. So everything is divisible by $g$, and dividing by $g$ gives the primitive dissection.
 For the second part let $D'=\{j\in S': gj\in D\}$.\pmark
 
-If the board is a square, so is the reduced board. Lower bounds on $|\nm_p|$ in
-primitive dissections therefore give deletion theorems for all dissections: Theorem~1.1
-follows from Theorem~1.3, and so does Theorem~1.4.
+For a set $S$ of sides and an integer $m\ge2$ write
+\[
+\nm_m(S)=\{\,i\in S: m\nmid i\,\}
+\]
+for the \emph{nonmultiples} of $m$. In a primitive dissection, deleting a set $D$
+leaves all sides divisible by $p$ exactly when $D$ contains $\nm_p(S)$. So the gcd
+survives every deletion of $k$ tiles as soon as each prime has more than $k$
+nonmultiples. If the board is a square, so is the board of the primitive dissection. By Theorem~2.1, Theorems 1.1 and~1.3 therefore
+follow from Theorem~1.2.
 
 \subsection*{Real coordinates}
 
@@ -440,18 +457,105 @@ side of $0$, unless no side changes.}
 $f(a)f(b)$. Since $f$ is additive, the values of the small rectangles add up to the value of each tile and of the whole rectangle. So $\sum_i f(s_i)^2=f(W)f(H)$, and $f(W)=0$ gives $f(s_i)=0$ for all $i$. We put
 the motion first because it is the proof that Lean checks: it needs only that the tiles do not overlap, and no subdivision.
 
-\lead{History.} That $W/H$ is rational is a theorem of Dehn \cite{8}; according to \cite{13} he also had the statement for all sides. Brooks, Smith, Stone and Tutte \cite{2} found a proof by
-electrical networks. The first proof above is essentially one that Feshchenko, Radchenko, Radzivilovsky and Tantsiura \cite{11} publish, for the ratio $W/H$, as a
+\lead{History.} That $W/H$ is rational is a theorem of Dehn \cite{7}; according to \cite{12} he also had the statement for all sides. Brooks, Smith, Stone and Tutte \cite{2} found a proof by
+electrical networks. The first proof above is essentially one that Feshchenko, Radchenko, Radzivilovsky and Tantsiura \cite{10} publish, for the ratio $W/H$, as a
 private communication of A.~Kanel-Belov. There the motion comes from solving the linear equations
 between the sides, with the height fixed, and the same comparison of a quadratic with a linear area ends the proof. The product $f(a)f(b)$ is the area
-function in the proof of Hadwiger and Pokrovskii, as presented by Freiling and Rinne \cite{14}.
+function in the proof of Hadwiger and Pokrovskii, as presented by Freiling and Rinne \cite{13}.
 
-\stitle{3}{One axis: signed sides balance}
+\stitle{3}{Odd tiles}
+
+Consider a primitive dissection of a $W\times H$ board. Some of its tiles may form a smaller rectangle; the proofs allow this. Let $O$ be the set of its odd sides and $k=|O|$. Since the sides have gcd one, $k>0$.
+Odd squares are $1$ modulo $4$ and even squares are $0$, so the area gives
+\begin{equation}
+k\equiv WH\pmod 4.\tag{3.1}
+\end{equation}
+
+\lead{Columns and rows.} A row or column means a strip of unit cells. Give the cells of a column the signs $+1,-1,+1,\ldots$ from
+bottom to top. The sum is $H\bmod2$. Even tiles cancel, while each odd tile
+contributes the sign of its first cell. Let $C$ be the set of odd sides that meet
+a given column, and $R$ the set of those that meet a given row. Then
+\begin{equation}
+        \sum_{i\in C}(-1)^{y_i}=H\bmod2,\qquad
+        \sum_{i\in R}(-1)^{x_i}=W\bmod2.\tag{3.2}
+\end{equation}
+In particular $|C|\equiv H$ and $|R|\equiv W$ modulo $2$. A row and a column
+have at most one tile in common, since such a tile must contain the cell in which they cross.
+Thus $|R\cap C|\le 1$.
+
+\lem{3.1}{eight_nonmult_of_dvd}
+If $W$ and $H$ are even, a primitive perfect squared rectangle has at least eight odd sides.\upr
+
+\pf By (3.1), $k$ is a multiple of four, so $k\ge4$ and the largest odd tile spans more than one column. By (3.2), each of its two extreme columns meets another
+odd tile. No smaller tile can meet both columns, so these two witnesses
+are distinct. Likewise the two extreme rows require two distinct witnesses.
+No column witness can serve as a row witness, because the row and the column cross in a
+cell of the largest odd tile. Thus $k\ge5$, and hence $k\ge8$.\pmark
+
+\vspace{8pt}
+\noindent\begin{minipage}[c]{.31\linewidth}
+\begin{tikzpicture}[x=.675mm,y=.675mm]
+  \foreach \u/\v/\d in {0/23/7,0/0/23,35/27/15,11/39/21}
+    {\draw[draw=jade,fill=sea,line width=.5pt] (\u,\v) rectangle ++(\d,\d);
+     \node[text=jade,inner sep=0pt,font=\sffamily\bfseries\scriptsize] at (\u+\d/2,\v+\d/2) {\d};}
+  \draw[fill=jade,draw=jade] (23,0) rectangle ++(27,27);
+  \node[text=white,font=\sffamily\bfseries] at (36.5,13.5) {27};
+  \draw[draw=lacquer,line width=.8pt] (23.5,27)--(23.5,39) (7,26.5)--(23,26.5);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.68\linewidth}
+{\small\bd{Figure 3.}\enspace Four witnesses. In the side-110 example, the largest odd tile has side~27.
+Its leftmost and rightmost columns meet the tiles of sides~21 and~15.
+Its bottom and top rows meet those of sides~23 and~7 (Lean: \lean{Witness.four_witnesses}).
+Only these five tiles are shown. The lines continue the two strips
+through the omitted tiles.\par}
+\end{minipage}\par\vspace{6pt}
+
+\lem{3.2}{eight_nine}
+A primitive perfect squared square of odd side $n$ has at least nine odd sides.\upr
+
+\pf Every row and column meets an odd tile, by (3.2). A single odd tile would therefore
+fill the board. By (3.1) $k\equiv1$ modulo $4$, so only $k=5$ has to be excluded.
+
+\emph{Triple strips.}
+The number of incidences of odd tiles with columns equals the sum
+of their sides. The same is true for rows. A column meeting all
+five would force every row to meet exactly one, since a row and a column
+share at most one tile. The row total would then be $n$ and the column
+total at least $n+4$, which is impossible. Interchanging rows and columns
+excludes a row meeting all five.
+Thus every row and column meets one or three odd tiles. Call a strip
+meeting three \emph{triple}. There are equally many triple rows and triple
+columns, say $b$ of each, since both totals are $n+2b$.
+
+\emph{Every odd side is at least $b$.}
+A triple row and a triple column together meet all five odd tiles, because
+their two sets of three share at most one. An odd tile that misses some
+triple row must therefore meet every triple column. One that meets every
+triple row already has side at least $b$. In either case its side is at
+least $b$.
+
+\emph{Two odd sides are at most $b$.} Give the unit cell with lower left corner $(x,y)$ the sign $(-1)^{x+y}$. The sum over a square
+is the product of two alternating sums, one for each axis. On the whole board
+it is $1$, so
+\[
+                    \sum_{i\in O}(-1)^{x_i+y_i}=1,
+\]
+and exactly two of the five odd tiles have a negative sign. For such a tile, one of $x_i,y_i$ is odd. If $y_i$ is odd,
+the tile contributes $-1$ in each column it meets. For the sum in (3.2) to be
+$+1$, each such column must be triple. Hence $i\le b$. If $x_i$ is odd,
+the rows give the same conclusion.
+
+Both tiles now have side exactly $b$, against distinct sides.\pmark
+
+Lemmas 3.1 and~3.2 prove Theorem~1.2(a). The odd sides in Figure~1 are $3,7,13,15,17,21,23,27$ on the left and $1,7,13,15,19,21,27,33,59$ on the right.
+
+\stitle{4}{One axis: signed sides balance}
 
 Forget the horizontal positions. A tile $i$ occupies the heights from $y_i$ to
 $y_i+i$, and its side is the difference of the two.
 
-\thm{3.1}{potential}
+\thm{4.1}{potential}
 For every function $\varphi$ of the height with values in a commutative ring,
 \[
 \sum_{i\in S} i\,\bigl(\varphi(y_i+i)-\varphi(y_i)\bigr)=W\bigl(\varphi(H)-\varphi(0)\bigr).
@@ -465,7 +569,7 @@ Fix an integer $m\ge2$ and choose $\varphi$ to be an indicator function. At a he
 $v$, count $+i$ for each tile whose top is at $v$ and $-i$ for each tile whose bottom is
 at $v$.
 
-\thm{3.2}{level_law, class_law}
+\thm{4.2}{level_law, class_law}
 Consider only the tiles that are not multiples of $m$.\\
 \textup{(a)} At every height $v$ with $0<v<H$ their signed sides sum to $0$ modulo $m$.
 At $v=H$ the sum is $W$ and at $v=0$ it is $-W$, modulo $m$.\\
@@ -473,7 +577,7 @@ At $v=H$ the sum is $W$ and at $v=0$ it is $-W$, modulo $m$.\\
 exactly $W\varepsilon$ as an integer, where $\varepsilon$ is $1$ if the class contains $H$ but not
 $0$, is $-1$ if it contains $0$ but not $H$, and is $0$ otherwise.\upr
 
-\pf (a) Let $\varphi$ be the indicator of the height $v$ in Theorem~3.1 and reduce
+\pf (a) Let $\varphi$ be the indicator of the height $v$ in Theorem~4.1 and reduce
 modulo $m$; the multiples of $m$ vanish. (b) Let $\varphi$ be the indicator of the
 residue class. A tile whose side is a multiple of $m$ starts and ends in the same
 class, so its term is $0$ already in the integers.\pmark
@@ -481,7 +585,25 @@ class, so its term is $0$ already in the integers.\pmark
 Part (b) is the point of the method. Modulo $m$ it would follow from (a), but it holds
 exactly, although the multiples of $m$ have been dropped.
 
-\fig{3}{\begin{tikzpicture}[x=1mm,y=1mm]
+\stitle{5}{Level graphs}
+
+In Sections 5 and~6, $p$ is an odd prime. We turn the last section into a statement about graphs.
+
+\lead{Definition.} A \emph{level graph} for $p$ is a finite graph whose vertices are
+nonnegative integers, called \emph{heights}. The \emph{length} of an edge $vw$ is $|v-w|$.
+Every edge has weight $\omega=1$, except that one distinguished edge, the \emph{board edge}, may be
+present with weight $\omega=-1$. We require:
+
+\entry{1}{Different edges have different lengths.}
+\entry{2}{The two ends of an edge are not congruent modulo $p$.}
+\entry{3}{\emph{Law at a height.} For every height $v$, the sum of $\omega_{vw}(v-w)$ over the
+edges $vw$ at $v$ is $0$ modulo $p$.}
+\entry{4}{\emph{Law of a class.} Over all heights $v$ in one residue class modulo $p$, the
+sums in (3) add up to exactly $0$.}
+
+Figure~4 shows a level graph for $p=3$ without a board edge.
+
+\fig{4}{\begin{tikzpicture}[x=1mm,y=1mm]
 \begin{scope}[x=0.29744mm,y=0.29744mm]
 \filldraw[draw=white,fill=paper,line width=0.6pt] (71,0) rectangle ++(72,72);
 \node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (107.0,36.0) {72};
@@ -574,49 +696,33 @@ positive and bottoms negative. Every sum is a multiple of $3$. The colour and th
 show the residue of the height modulo $3$. Class $0$ (solid; heights $0,72,141$) has total $-123-3+126=0$, class $1$
 (dashed; heights $52,76,85$) has total $33+9-42=0$, and class $2$ (dotted; height $71$) has total $0$.}
 
-\stitle{4}{Level graphs}
-
-From now on $p$ is an odd prime. We turn the last section into a statement about graphs.
-
-\lead{Definition.} A \emph{level graph} for $p$ is a finite graph whose vertices are
-nonnegative integers, called \emph{heights}. The \emph{length} of an edge $vw$ is $|v-w|$.
-Every edge has weight $\omega=1$, except that one distinguished edge, the \emph{board edge}, may be
-present with weight $\omega=-1$. We require:
-
-\entry{1}{Different edges have different lengths.}
-\entry{2}{The two ends of an edge are not congruent modulo $p$.}
-\entry{3}{\emph{Law at a height.} For every height $v$, the sum of $\omega_{vw}(v-w)$ over the
-edges $vw$ at $v$ is $0$ modulo $p$.}
-\entry{4}{\emph{Law of a class.} Over all heights $v$ in one residue class modulo $p$, the
-sums in (3) add up to exactly $0$.}
-
-\lem{4.1}{net_zero, net_one}
+\lem{5.1}{net_zero, net_one}
 \textup{(a)} If $p$ divides both sides of a board, the nonmultiples of $p$, each drawn as an
 edge from $y_i$ to $y_i+i$, form a level graph without a board edge.\\
 \textup{(b)} On a square board of side $n$ with $p\nmid n$, these edges together with the board
 edge from $0$ to $n$ form a level graph.\upr
 
 \pf The signed side of a tile at its end $v$ is $v-w$, where $w$ is its other end. In case
-(a) the right-hand sides in Theorem~3.2 vanish, since $p\mid W$ and the heights $0$ and $H$
+(a) the right-hand sides in Theorem~4.2 vanish, since $p\mid W$ and the heights $0$ and $H$
 lie in the same class. In case (b) $W=H=n$, and the board edge contributes $-n$ at the
 height $n$ and $+n$ at $0$, which cancels the right-hand sides. It is longer than every
 tile, so (1) still holds.\pmark
 
-\thm{4.2}{nine_le_of_net, ten_le_of_net}
+\thm{5.2}{nine_le_of_net, ten_le_of_net}
 For an odd prime $p$, a level graph with at least one edge has at least nine edges if it
 has no board edge, and at least ten if it has one, counting the board edge.\upr
 
 In both cases at least nine tiles. Since a primitive dissection has at least one
-nonmultiple of $p$, Lemma~4.1 and Theorem~4.2 give the bound for odd primes:
+nonmultiple of $p$, Lemma~5.1 and Theorem~5.2 give the bound for odd primes:
 
-\thm{4.3}{nine_nonmult_of_dvd, nine_nonmult_of_not_dvd}
+\thm{5.3}{nine_nonmult_of_dvd, nine_nonmult_of_not_dvd}
 Let $p$ be an odd prime. If $p$ divides both sides of a primitive perfect squared
 rectangle, at least nine sides are not multiples of $p$. The same holds for a perfect
 squared square of side $n$ with $p\nmid n$, primitive or not.\upr
 
-\stitle{5}{Why small level graphs do not exist}
+\stitle{6}{Why small level graphs do not exist}
 
-\lem{5.1}{Net.two_le, Net.three_le}
+\lem{6.1}{Net.two_le, Net.three_le}
 In a level graph, every height that meets an edge meets at least two, and the heights of
 a residue class that meets an edge have at least three edge ends between them.\upr
 
@@ -634,12 +740,12 @@ it is a single height. All three edges join the same two heights, which is impos
 
 With four edges, each class has four ends and so at most two heights. If one class
 were a single height, it would need four different neighbours in the other. So
-$X=\{a,a'\}$, $Y=\{b,b'\}$, and the graph is the cycle in Figure~4. Let $d\not\equiv0$ be the
+$X=\{a,a'\}$, $Y=\{b,b'\}$, and the graph is the cycle in Figure~5. Let $d\not\equiv0$ be the
 residue of $X$ minus that of $Y$. If $a'$ is not on the board edge, the law at $a'$ says
 $2d\equiv0$, impossible for odd $p$. If there is a board edge, we can name it $ab$, and
 then $a'$ is not on it.
 
-\fig{4}{\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\small}]
+\fig{5}{\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\small}]
 \foreach \ox/\w in {0/1,58/-1}{
 \begin{scope}[xshift=\ox mm]
 \draw[jade,line width=1pt] (0,20)--(34,20) (0,13)--(34,13);
@@ -672,7 +778,7 @@ height is finished, its law (3) becomes a linear relation between the residues o
 classes. A branch stops when
 
 \entry{a}{the relations force two different classes to have the same residue, or}
-\entry{b}{Lemma~5.1 already demands more edge ends than the allowed number of edges has.}
+\entry{b}{Lemma~6.1 already demands more edge ends than the allowed number of edges has.}
 
 The prime is not fixed in advance. The relations have integer coefficients, and eliminating
 with a pivot $c$ is valid unless $p\mid c$. If all prime factors of the pivot are at most $47$, the
@@ -684,7 +790,7 @@ First, if there are no further edges, the laws (4) of all classes, solved over t
 force two heights to coincide or two edges to have equal length, so the graph is not a level
 graph. Second, there may be further components. Law (4) then sums over all of them, so the
 first check does not exclude this case, and the search continues with a new component as long
-as edges are left. No branch survives, which is Theorem~4.2.
+as edges are left. No branch survives, which is Theorem~5.2.
 
 \lead{How Lean checks it.} The search is an ordinary recursive function. One theorem,
 \lean{go_sound}, says that if it returns \emph{true} then no level graph with at most the given number of
@@ -693,30 +799,99 @@ edges extends the given partial graph, for any odd prime; its proof follows the 
 the board edge. Those are evaluated by the Lean kernel itself, in $17$ and $29$ parts to
 limit memory, and \lean{parts_sound} joins the parts. No external program is trusted.
 
-\lead{End of the proofs.} Theorem~4.3 and the eight odd sides of \cite{6} give Theorem~1.3;
-a modulus $m$ has at least the nonmultiples of its smallest prime factor. With
-Theorem~2.1 this proves Theorems 1.1 and~1.4. For Theorem~1.5, a square is $0$ or $1$
+\subsection*{Ten for primes from five on}
+
+\thm{6.2}{ten_nonmult_rect, ten_nonmult}
+Let $p\ge5$ be prime. If $p$ divides both sides of a primitive perfect squared rectangle, at least ten sides are not multiples of $p$. The same holds for every
+primitive perfect squared square, whether or not $p$ divides its side.\upr
+
+\pf The same search runs again, now with $p\ne3$ known besides $p\ne2$, and with one more edge: up to nine without a board edge, and up to ten with it. Without a
+board edge no branch survives. With it some graphs with nine tiles do. Let $n$ be the side of the board. In each of the surviving graphs the residue classes can be given values
+from $\{0,1,2,3\}$ such that the values at the two ends of the board differ by $3$, and those at the two ends of a tile by at most $1$. Let $\varphi(v)$ be the value of the class of the height $v$, and $0$ if
+the class is not in the graph. Then Theorem~4.1 gives, up to the sign of $\varphi$,
+\[
+3n=\sum_i i\,\bigl(\varphi(y_i+i)-\varphi(y_i)\bigr)\le\sum_i i,
+\]
+where the sums are over the nine nonmultiples, because the multiples of $p$ contribute $0$. By the Cauchy--Schwarz inequality $9n^2\le9\sum_i i^2$, with equality only for equal sides. The sides
+are different, so their squares have a sum greater than the area $n^2$ of the board, which is impossible.\pmark
+
+By a count outside Lean, this search visits $194{,}798$ states without the board edge and $542{,}205$ with it. For Lean it is cut into $94$ and $247$ parts.
+
+\lead{End of the proofs.} Theorem~1.2(a) is proved in Section~3, and Theorem~6.2 contains (c). For (b), a square is $0$ or $1$
 modulo $3$ according to whether $3$ divides its side, so $\sum i^2=n^2$ gives
 \[
 |\nm_3(S)|\equiv n^2 \pmod 3 .
 \]
-If $3\mid n$ the number is at least nine. If $3\nmid n$ it is at least nine and $1$ modulo $3$,
-hence at least ten.\pmark
+By Theorem~5.3 the number is at least nine. If $3\nmid n$ it is also $1$ modulo $3$, hence at least ten. A modulus $m$ has at least the nonmultiples of its smallest prime factor.
+With Theorem~2.1 this proves Theorems 1.1 and~1.3. The examples of Theorem~1.4 attain the bounds in (a) and (b).\pmark
 
-\lead{The examples.} The square of side $316$ is in Figure~1. Its tiles not divisible by $3$
-are $10,13,14,23,37,52,55,65,79,172$. The square of side $1026$, order $29$, is number
+By Theorem~1.2(c), nine deletions cannot bring a prime $p\ge5$ into the gcd either. They can bring in $3$, by Theorem~1.4(c).
+
+\lead{The examples for $p=3$.} The square of side $316$ is in Figure~6. The square of side $1026$ is number
 1026a in the catalogue of compound squares \cite{1}: sixteen tiles, all multiples of $3$, surround
-the $195\times141$ rectangle of Figure~3, whose tiles not divisible by $3$ are
-$1,4,5,14,19,52,56,70,71$ (\lean{Witness.surrounded}; the sums in Figure~3 are \lean{Witness.level_sums}). That rectangle is a primitive dissection with both sides divisible
-by $3$, so the first bound of Theorem~4.3 is attained for $p=3$ (\lean{Witness.nine_rect}).
-The second is not: for $p=3$ and $3\nmid n$ the minimum is ten, by Theorem~1.5.
+the $195\times141$ rectangle of Figure~4, whose tiles not divisible by $3$ are
+$1,4,5,14,19,52,56,70,71$ (\lean{Witness.surrounded}; the sums in Figure~4 are \lean{Witness.level_sums}). That rectangle is a primitive dissection with both sides divisible
+by $3$, so the first bound of Theorem~5.3 is attained for $p=3$ (\lean{Witness.nine_rect}).
 
-\stitle{6}{Rectangles}
+\noindent\begin{minipage}{\linewidth}
+\begin{minipage}[c]{62mm}\centering
+\begin{tikzpicture}[x=0.17089mm,y=0.17089mm]
+\filldraw[draw=white,fill=paper,line width=0.6pt] (172,0) rectangle ++(144,144);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (244.0,72.0) {144};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,172) rectangle ++(78,78);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (39.0,211.0) {78};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (78,172) rectangle ++(57,57);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (106.5,200.5) {57};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (135,209) rectangle ++(36,36);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (153.0,227.0) {36};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (223,223) rectangle ++(93,93);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (269.5,269.5) {93};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (78,229) rectangle ++(33,33);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (94.5,245.5) {33};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (111,229) rectangle ++(24,24);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=muted] at (123.0,241.0) {24};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (0,250) rectangle ++(66,66);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (33.0,283.0) {66};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (66,250) rectangle ++(12,12);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (111,253) rectangle ++(9,9);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (120,253) rectangle ++(15,15);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (168,258) rectangle ++(3,3);
+\filldraw[draw=white,fill=paper,line width=0.6pt] (66,262) rectangle ++(54,54);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=muted] at (93.0,289.0) {54};
+\filldraw[draw=white,fill=paper,line width=0.6pt] (120,268) rectangle ++(48,48);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=muted] at (144.0,292.0) {48};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (0,0) rectangle ++(172,172);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (86.0,86.0) {172};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (172,144) rectangle ++(65,65);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (204.5,176.5) {65};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (237,144) rectangle ++(79,79);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (276.5,183.5) {79};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (135,172) rectangle ++(37,37);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (153.5,190.5) {37};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (171,209) rectangle ++(52,52);
+\node[inner sep=0pt,font=\sffamily\bfseries\scriptsize,text=white] at (197.0,235.0) {52};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (223,209) rectangle ++(14,14);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (135,245) rectangle ++(23,23);
+\node[inner sep=0pt,font=\sffamily\bfseries\tiny,text=white] at (146.5,256.5) {23};
+\filldraw[draw=white,fill=jade,line width=0.6pt] (158,245) rectangle ++(13,13);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (158,258) rectangle ++(10,10);
+\filldraw[draw=white,fill=jade,line width=0.6pt] (168,261) rectangle ++(55,55);
+\node[inner sep=0pt,font=\sffamily\bfseries\footnotesize,text=white] at (195.5,288.5) {55};
+\draw[ink,line width=0.7pt] (0,0) rectangle (316,316);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{82mm}
+{\small\bd{Figure 6.}\enspace The perfect squared square 316A, of side $316$ and order $24$ \cite{1}. Its ten tiles not
+divisible by $3$ are green. Their sides are $10,13,14,23,37,52,55,65,79,172$; those of sides $10$, $13$ and $14$ carry no label.\par}
+\end{minipage}
+\end{minipage}\par\vspace{6pt}
+
+\stitle{7}{Rectangles}
 
 For rectangles whose sides are not both divisible by $p$, and not congruent, far fewer
 nonmultiples can suffice.
 
-\thm{6.1}{three_nonmult, delete_two}
+\thm{7.1}{three_nonmult, delete_two}
 In a primitive perfect squared rectangle every modulus $m\ge2$ fails to divide at least
 three sides. Deleting at most two tiles from a perfect squared rectangle never changes the
 gcd of the sides.\upr
@@ -740,7 +915,7 @@ multiples of $m$. Their total width is $a$. So $m\mid a$, a contradiction.
 
 The second statement follows from the first by Theorem~2.1.\pmark
 
-\thm{6.2}{Witness.sharp_two, Witness.three_deletions_change}
+\thm{7.2}{Witness.sharp_two, Witness.three_deletions_change}
 Bouwkamp's $259\times261$ rectangle \cite{3} is primitive and has exactly three odd sides,
 $1$, $129$ and $131$. Deleting them leaves gcd $2$.\upr
 
@@ -775,27 +950,26 @@ $1$, $129$ and $131$. Deleting them leaves gcd $2$.\upr
 \end{tikzpicture}
 \end{minipage}\hspace{6mm}
 \begin{minipage}{80mm}
-{\small\bd{Figure 5.}\enspace Bouwkamp's rectangle of order
+{\small\bd{Figure 7.}\enspace Bouwkamp's rectangle of order
 $13$, with its odd tiles in green. The tile of side $1$ lies between the two large ones. It
-contradicts Lemma~6 of \cite{9}, which says that a set of sides with exactly three odd
+contradicts Lemma~6 of \cite{8}, which says that a set of sides with exactly three odd
 members cannot tile any rectangle.\par}
 \end{minipage}
 \end{center}
 
 Between these extremes the answer depends on the two sides modulo $p$.
 
-\thm{6.3}{six_nonmult, six_nonmult_rect, card_mod_three, five_nonmult_of_three}
+\thm{7.3}{eight_nonmult_of_dvd, six_nonmult_rect, card_mod_three, five_nonmult_of_three}
 Consider a primitive perfect squared rectangle.\\
-\textup{(a)} If $m\ge2$ divides both $W$ and $H$, at least six sides are not multiples of $m$.\\
+\textup{(a)} If $m\ge2$ divides both $W$ and $H$, at least eight sides are not multiples of $m$.\\
 \textup{(b)} If $p\ge5$ is prime and $W\equiv H\pmod p$, at least six sides are not multiples of $p$.\\
 \textup{(c)} The number of sides not divisible by $3$ is congruent to $WH$ modulo $3$, and
 there are at least five of them.\upr
 
-The congruence in (c) needs no primitivity. For odd $m$, and for every $m$ with an odd prime
-factor, Theorem~4.3 improves six to nine in (a), so the content of (a) is the case of powers of two. The proofs of (a)
-and (b) are not repeated here: Lean checks them (\texttt{Six.lean}, \texttt{Five.lean}), and version~3 of this paper
-\cite{5} writes them out in Sections 4 and~7. The congruence in (c) is the argument at the end of
-Section~5. By Theorem~6.1 it leaves only three nonmultiples, if $3\mid WH$, or four, if $WH\equiv1\pmod3$, to be excluded. Lean does this in \texttt{Three.lean}; we do not write it out.
+The congruence in (c) needs no primitivity. For (a) let $p$ be the smallest prime factor of $m$: Theorem~5.3 gives nine if $p$ is odd, and Lemma~3.1 gives eight if $p=2$. If $m$ has any odd prime factor, Theorem~5.3 gives nine, so eight is in question only for powers of two. For $m=2$ eight is attained, by the square of side $110$.
+The proof of (b) is not repeated here: Lean checks it (\texttt{Five.lean}), and version~3 of this paper
+\cite[Sections 4 and 7]{5} writes it out. The congruence in (c) is the argument at the end of
+Section~6. By Theorem~7.1 it leaves only three nonmultiples, if $3\mid WH$, or four, if $WH\equiv1\pmod3$, to be excluded. Lean does this in \texttt{Three.lean}; we do not write it out.
 
 \Needspace{9\baselineskip}
 Explicit rectangles bound the minimum over all primitive rectangles from above:
@@ -816,15 +990,15 @@ $11$ & $8$ & $69\times61$, order $9$ & \lean{witness_eleven}\\
 \end{tabular}
 \end{center}
 
-The first row attains Theorem~6.1. The second attains (c). So the minimum over all primitive rectangles is three for $p=2$ and five for $p=3$.
+The first row attains Theorem~7.1. The second attains (c). So the minimum over all primitive rectangles is three for $p=2$ and five for $p=3$.
 In the last three rows $W\not\equiv H\pmod p$, so they say nothing about the sharpness of (b).
 
-\stitle{7}{Large primes}
+\stitle{8}{Large primes}
 
-The bound nine does not grow with $p$. A bound that does comes from counting spanning trees. Conway \cite{15} proved in 1964, as reported in \cite{13}, that a dissection of
-a $p\times q$ rectangle into integer squares whose sides have gcd one has at least $\log_2\max\{p,q\}$ tiles. Kenyon \cite{12} gave a proof by spanning trees for rectangles in lowest terms. In this section equal tiles are allowed.
+The bound ten does not grow with $p$. A bound that does comes from counting spanning trees. Conway \cite{14} proved in 1964, as reported in \cite{12}, that a dissection of
+a $p\times q$ rectangle into integer squares whose sides have gcd one has at least $\log_2\max\{p,q\}$ tiles. Kenyon \cite{11} gave a proof by spanning trees for rectangles in lowest terms. In this section equal tiles are allowed.
 
-\thm{7.1}{modulus_bound, prime_le, prime_lt_two_pow, delete_factor_le}
+\thm{8.1}{modulus_bound, prime_le, prime_lt_two_pow, delete_factor_le}
 Let a $W\times H$ rectangle be dissected into squares with integer sides and corners. Let $g$ be the gcd of the sides, $m\ge1$,
 and $k$ the number of sides not divisible by $m$.\\
 \textup{(a)} Suppose that $m$ divides $W$ or $H$, or that $W\equiv H\pmod m$ and $m$ divides the side of at least one tile. Then $m\mid Dg$ for some integer $D$ with
@@ -836,7 +1010,7 @@ $\binom{d}{\lfloor d/2\rfloor}$.\upr
 \pf (a) Exchange the axes if necessary, so that $m\mid H$, or else $W\equiv H\pmod m$ and $H\le W$. Take the residues of the heights modulo $m$ as vertices.
 Each nonmultiple $i$ of $m$ is an edge of weight $1$ from the residue of $y_i$ to that of $y_i+i$, and the board is an edge of weight $-1$ from $0$ to
 $H$. For a real function $\varphi$ on the vertices let $\Delta_i$ and $\delta$ be its increments along tile $i$ and along the board, and put
-$Q(\varphi)=\sum_i\Delta_i^2-\delta^2$. Theorem~3.1, whose proof does not use that the sides differ, gives $\sum_i s_i\Delta_i=W\delta$, summed over the nonmultiples, of sides $s_i$.
+$Q(\varphi)=\sum_i\Delta_i^2-\delta^2$. Theorem~4.1, whose proof does not use that the sides differ, gives $\sum_i s_i\Delta_i=W\delta$, summed over the nonmultiples, of sides $s_i$.
 
 \emph{$Q$ is positive unless $\varphi$ is constant on each component.} If $m\mid H$, the board is a loop and $\delta=0$. Otherwise some
 tile is a multiple of $m$, so $\sum_i s_i^2<WH\le W^2$. By the Cauchy--Schwarz inequality
@@ -847,7 +1021,7 @@ Then $D>0$. Without the board edge the form is larger, so its determinant is at 
 spanning forests, all with the same number $r$ of edges. So $D\le\binom kr\le\binom k{\lfloor k/2\rfloor}$.
 
 \emph{Divisibility.} The height itself, shifted to be $0$ at the fixed vertices, is a function modulo $m$ on the vertices. Its increments are $s_i$ along tile $i$ and
-$H$ along the board. In the second case $H\equiv W$; in the first the board is a loop. By the law of a class, Theorem~3.2(b), which does not need different sides either, the matrix of $Q$ sends this function to $0$ modulo $m$. Multiply by the adjugate matrix: $D$ times the function is
+$H$ along the board. In the second case $H\equiv W$; in the first the board is a loop. By the law of a class, Theorem~4.2(b), which does not need different sides either, the matrix of $Q$ sends this function to $0$ modulo $m$. Multiply by the adjugate matrix: $D$ times the function is
 $0$, so $m\mid Ds_i$ for every nonmultiple, and for all other tiles anyway. Hence $m\mid Dg$.
 
 (b) Here $p\nmid g$, so $p\mid D$. (c) Let $m$ be the gcd of the remaining sides. It divides the side of at least one tile, the board is a square, and at most $d$ sides are nonmultiples of $m$. By (a),
@@ -855,23 +1029,23 @@ $m/g$ divides some $D\le\binom d{\lfloor d/2\rfloor}$.\pmark
 
 The Lean proof has the same steps, but replaces the matrix-tree theorem by a Cauchy--Binet sum over determinants that are $0$ or $\pm1$.
 
-\lead{What it adds.} Since $\binom94=126$ and $\binom{10}5=252$, a prime $p>126$ that divides the board or a tile of a primitive perfect squared square has
-at least ten nonmultiples, and $p>252$ has at least eleven. For smaller primes Theorem~1.3 is as good or better. For eight deletions (c) gives the factor
-$\binom84=70$. With Theorem~1.4, eight deletions can multiply the gcd of a perfect squared square only by $1,2,4,8,16,32$ or $64$ (Lean: \lean{delete_eight_two_pow}).
+\lead{What it adds.} Since $\binom{10}5=252$, a prime $p>252$ that divides the board or a tile of a primitive perfect squared square has
+at least eleven nonmultiples. For smaller primes Theorem~1.2 is as good or better. For eight deletions (c) gives the factor
+$\binom84=70$. With Theorem~1.3, eight deletions can multiply the gcd of a perfect squared square only by $1,2,4,8,16,32$ or $64$ (Lean: \lean{delete_eight_two_pow}).
 
 \lead{The conditions.} Some condition is needed in (b): if $p$ divides neither the board nor any tile, then $k$ is the number of all tiles, and $p$ can be any large prime.
 For rectangles it is enough that $p$ divides the side of some tile, with a weaker bound:
 
-\thm{7.2}{prime_lt_sq, prime_lt_four_pow}
-Let a prime $p$ divide the side of at least one tile in a dissection of a $W\times H$ rectangle as in Theorem~7.1, but neither $W$ nor $H$. Then
+\thm{8.2}{prime_lt_sq, prime_lt_four_pow}
+Let a prime $p$ divide the side of at least one tile in a dissection of a $W\times H$ rectangle as in Theorem~8.1, but neither $W$ nor $H$. Then
 $p<\binom{k}{\lfloor k/2\rfloor}^2<4^k$.\upr
 
 \pf Take the graph of the nonmultiples as above, without the board edge. Its vertices $0$ and $H$ are different, since $p\nmid H$. They lie in one component: otherwise
-Theorem~3.1 with the indicator function of the component of $H$ gives $0=W$. A \emph{spanning forest} consists of a spanning tree in each component. Let $\tau$ be the number of
+Theorem~4.1 with the indicator function of the component of $H$ gives $0=W$. A \emph{spanning forest} consists of a spanning tree in each component. Let $\tau$ be the number of
 spanning forests, and $\sigma$ their number after the vertices $0$ and $H$ are identified. Let $\tau',\sigma'$ be the same numbers for the other axis.
 
 \emph{A congruence.} Let $L$ be the Laplace matrix of the graph with the row and column of $0$, and of one vertex in every other component, removed. So $\det L=\tau$, and the diagonal entry of the
-adjugate matrix at $H$ is $\sigma$. The heights, shifted to be $0$ at the removed vertices, form a vector $h$ modulo $p$. By Theorem~3.2(b), $Lh\equiv We_H$, where $e_H$ is the unit vector at $H$. Multiply by the
+adjugate matrix at $H$ is $\sigma$. The heights, shifted to be $0$ at the removed vertices, form a vector $h$ modulo $p$. By Theorem~4.2(b), $Lh\equiv We_H$, where $e_H$ is the unit vector at $H$. Multiply by the
 adjugate and read off the entry at $H$: $\tau H\equiv\sigma W\pmod p$. For the other axis $\tau'W\equiv\sigma'H$. Since $p\nmid WH$, we get $p\mid\tau\tau'-\sigma\sigma'$.
 
 \emph{An inequality.} Over the real numbers $\tau/\sigma$ is the least value of $\sum_i\Delta_i^2$ among all $\varphi$ with $\varphi(H)-\varphi(0)=1$. For such $\varphi$, as in the
@@ -880,20 +1054,20 @@ $\tau/\sigma>W/H$, and likewise $\tau'/\sigma'>H/W$. Hence $0<\tau\tau'-\sigma\s
 
 The Lean proof has the same steps, with a determinant and its adjugate in place of the spanning forests.
 
-\lead{How good is it?} For rectangles with equal tiles allowed, the logarithm is the right order. For $m\ge3$, Kenyon \cite{12} tiles the $(m-1)\times m$ rectangle with fewer than
+\lead{How good is it?} For rectangles with equal tiles allowed, the logarithm is the right order. For $m\ge3$, Kenyon \cite{11} tiles the $(m-1)\times m$ rectangle with fewer than
 $2+C\log_2m$ integer squares, for a constant $C$. Their gcd is $1$ and $m$ divides one side of the board. We know no such family of perfect squared squares.
 
-\lead{Credit.} Conway's theorem \cite{15,13} has the same condition as ours, a gcd of the tiles, and counts all tiles. Kenyon's proof \cite{12} shows the step on which
-Theorem~7.1 rests: for a $p\times q$ rectangle in lowest terms, $p<q$, Kirchhoff's formula gives the network of all tiles at least $q$ spanning trees, and it has fewer than $2$ to the number of tiles. Fomin \cite{16} proved that a planar multigraph with $n$ edges has at most
+\lead{Credit.} Conway's theorem \cite{14,12} has the same condition as ours, a gcd of the tiles, and counts all tiles. Kenyon's proof \cite{11} shows the step on which
+Theorem~8.1 rests: for a $p\times q$ rectangle in lowest terms, $p<q$, Kirchhoff's formula gives the network of all tiles at least $q$ spanning trees, and it has fewer than $2$ to the number of tiles. Fomin \cite{15} proved that a planar multigraph with $n$ edges has at most
 $\tau^n$ spanning trees with $\tau\approx1.8637$, which improves Conway's bound. What differs here is that only the nonmultiples of $m$ are counted. For this the heights are taken modulo $m$ and the
 board becomes an edge of weight $-1$. The deletion factor in (c) follows. We did not find these statements in the literature, but our
 search was limited, and we make no claim of priority. Our graph need not be planar, because different heights are identified, so Fomin's bound does not apply directly. We do not know
 whether his constant can replace the $2$ in $2^k$.
 
-\stitle{8}{What is open}\label{open}
+\stitle{9}{What is open}\label{open}
 
-\lead{The factor four.} Theorems 1.4 and~7.1 leave the powers of two up to $64$. We expect that eight deletions can
-only double the gcd. By Theorem~1.4 and \cite{6}, a larger factor would need a primitive square with exactly eight
+\lead{The factor four.} Theorems 1.3 and~8.1 leave the powers of two up to $64$. We expect that eight deletions can
+only double the gcd. By Theorems 1.2 and~1.3, a larger factor would need a primitive square with exactly eight
 sides not divisible by $4$, the same eight being its odd sides. Two computations that are
 \emph{not} verified in Lean point against it. In an enumeration of the possible
 arrangements of eight odd tiles modulo $2$ (\texttt{probes/seven8.py}, $2{,}242$ labelled
@@ -901,83 +1075,72 @@ configurations), none lifts to residues modulo $4$ (\texttt{probes/mod4.py}); th
 soundness of that enumeration is argued only on paper. And in the $47{,}404$ squares of the
 catalogues \cite{1} of simple squares of orders $21$ to $29$ and compound squares of orders $24$ to
 $33$, all $4{,}106$ with eight odd sides keep gcd exactly $2$ after their deletion
-(\texttt{probes/catalogue.py}). The method of this paper assumes that $p$ is odd: for
+(\texttt{probes/catalogue.py}). The method of Sections 5 and~6 assumes that $p$ is odd: for
 $p=2$ the relation $2d\equiv0$ says nothing.
 
-\lead{Primes from five on.} Theorem~1.3 gives nine for every odd prime, and we know the exact
-minimum only for $3$. For larger primes it is probably larger, and for very large ones it is, by Theorem~7.1. In the same catalogues the
+\lead{Primes from five on.} Theorem~1.2 gives ten, and we do not know the exact minimum for any of these primes. It is probably larger. For $p>252$ it is at least eleven, by Theorem~8.1 if $p$ divides the board or a tile; otherwise all tiles count, and there are at least $21$ \cite{4}. In the same catalogues the
 smallest numbers of nonmultiples are, for squares with $p\mid n$ and with $p\nmid n$
 respectively, $14$ and $14$ for $p=5$, $15$ and $13$ for $p=7$, and $16$ and $17$ for $p=11$.
-Lean checks one square for each of these six numbers (\texttt{TileGcd/Catalogue.lean}), so they are upper bounds for the minima. That no square in the catalogues has fewer is not checked in Lean. A better lower bound by the present method would have to
-separate the prime $3$, for which nine is attained.
+Lean checks one square for each of these six numbers (\texttt{TileGcd/Catalogue.lean}), so they are upper bounds for the minima. That no square in the catalogues has fewer is not checked in Lean.
 
 \lead{Rectangles.} The exact minimum over all primitive rectangles is proved here for $p=2$ and $p=3$.
 A computation that is not verified in Lean (\texttt{probes/rect.py}, \texttt{notes/rect.md}) indicates that the
-values in the table of Section~6 are also the minima for $p=5,7,11$. It is also open whether six
-is attained in Theorem~6.3(a) when $m$ is a power of two, and in Theorem~6.3(b).
+values in the table of Section~7 are also the minima for $p=5,7,11$. It is also open whether eight
+is attained in Theorem~7.3(a) for $m=4,8,16,\ldots$, and six in Theorem~7.3(b); there only the case $p\nmid W$ is left, by Theorem~6.2.
 
-\stitle{9}{Lean verification and reproduction}\label{lean}
+\stitle{10}{Lean verification and old numbers}\label{lean}
 
-The formalization uses Lean~4.37.1 and Mathlib~4.37.1 \cite{10}. The file
-\texttt{Challenge.lean} contains the definitions and $41$ theorem statements, without proofs. The definitions are \lean{Rect} and \lean{nonmult}, and for Section~7, where equal
-sides are allowed, \lean{Repeated.SquareTiling} and \lean{Repeated.nonmult}. Of the statements, $29$ are those of version~4, unchanged. The file is short enough to read. The proofs
-are in the module tree \texttt{TileGcd}. The statements about examples give the board, the
+The formalization, \href{https://github.com/Sinity/tile-gcd}{github.com/Sinity/tile-gcd}, uses Lean~4.37.1 and Mathlib~4.37.1 \cite{9}. The file
+\texttt{Challenge.lean} contains the definitions and the statements, without proofs, and is short enough to read. The definitions are \lean{Rect} and \lean{nonmult}, and for Section~8, where equal
+sides are allowed, \lean{Repeated.SquareTiling} and \lean{Repeated.nonmult}. The statements about examples give the board, the
 order and, where this paper lists them, the sides that are not multiples of $m$; the
-coordinates are in \texttt{Witness.lean} and \texttt{Sharp.lean}.
+coordinates are in the proof files. The examples are checked by kernel evaluation of containment, separation and area.
 
-Lemma~4.1, Theorem~4.2 and Lemma~5.1 are also proved in Lean, about the structure
-\lean{Net} in \texttt{TileGcd/Graph.lean}, but are not restated in the challenge file. The
-hand argument for three and four edges in Section~5 is an illustration and not a separate Lean lemma. The eight odd
-sides use the proof of \cite{6}, included as \texttt{SquareParity.lean}.
+Lemmas 5.1 and~6.1 and Theorem~5.2 are about the structure
+\lean{Net} in \texttt{TileGcd/Graph.lean} and are not restated in the challenge file. The
+hand argument for three and four edges in Section~6 is an illustration and not a separate Lean lemma. The strict bound $2^k$ in Theorem~8.1(b) is
+stated in Lean for squares; for rectangles it follows from the binomial bound. The six squares for $p=5,7,11$ in Section~\hyperref[open]{9} are in \texttt{TileGcd/Catalogue.lean} and, like \lean{Packed.rational}, not restated in the challenge file.
+The other computations in Section~\hyperref[open]{9} are not in Lean.
 
-New in the file since version~4 are Theorem~2.2 (\texttt{TileGcd/Real.lean}), the numbers in Figure~3
-(\texttt{TileGcd/Figures.lean}), the bound five in Theorem~6.3(c) (\texttt{TileGcd/Three.lean}), Theorem~7.1 (\texttt{TileGcd/Nonmultiples.lean}), the list of powers up to $64$ (\texttt{TileGcd/Eight.lean}) and Theorem~7.2 (\texttt{TileGcd/Rectangle.lean}). The strict bound $2^k$ in Theorem~7.1(b) is
-stated for squares; for rectangles it follows from the binomial bound. The six squares for $p=5,7,11$ in Section~\hyperref[open]{8} are proved in \texttt{TileGcd/Catalogue.lean} and are not restated in the challenge file. The statement \lean{Witness.four_witnesses} is about the square of side $110$ and serves the paper \cite{6}.
-The other computations in Section~\hyperref[open]{8} are not in Lean.
+For every theorem named in this paper Lean reports only the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. There is no \texttt{native\_decide}. The README of the repository says how to build the project.
 
-A complete build reports for every theorem named in this paper only the axioms
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. There is no \texttt{native\_decide}.
-Comparator, with the Lean kernel and NanoDa, accepted all $41$ statements of the challenge file. The
-examples are checked by kernel evaluation of containment, separation and area. To reproduce:
+The last column of the table gives the numbers in version~5 (Hexagon 2612.05700) of \emph{The tile gcd of perfect squared rectangles under deletion}, which this paper continues, and, marked O, the places in version~2 of
+\emph{Odd tiles in a perfect squared square} \cite{6}, which it contains; O alone is the theorem on its first page.
 
-\Needspace{8\baselineskip}
-{\small
-\begin{verbatim}
-git clone https://github.com/Sinity/tile-gcd && cd tile-gcd
-lake exe cache get
-lake build TileGcd.Zero && lake build TileGcd.One   # the two long computations
-lake build                                 # all proofs, axiom report
-lake comparator --config comparator.json   # statements against proofs
-\end{verbatim}
-}
+\begin{center}\footnotesize\renewcommand{\arraystretch}{.96}
+\begin{tabular}{@{}p{19mm}>{\raggedright\arraybackslash}p{103mm}p{22mm}@{}}
+\toprule
+{\sffamily\bfseries Here}&{\sffamily\bfseries Lean name (namespace \texttt{TileGcd})}&{\sffamily\bfseries Before}\\\midrule
+1.1 & \lean{delete_seven} & 1.1\\
+1.2 & \lean{eight_nine}, \lean{nine_ten}, \lean{ten_nonmult}, \lean{eight_nonmult_modulus} & 1.3, 1.5, O\\
+1.3 & \lean{delete_eight} & 1.4\\
+1.4 & \lean{Witness.eight_deletions_change}, \lean{Witness.nine_odd}, \lean{Witness.nine_deletions_change}, \lean{Witness.ten_deletions_change} & 1.2, 1.5, O\\
+2.1 & \lean{scale}, \lean{transfer} & 2.1\\
+2.2 & \lean{exists_rect}, \lean{Packed.rational} & 2.2, O 4\\
+3.1, 3.2 & \lean{eight_nonmult_of_dvd}, \lean{eight_nine} & O 2, O 3\\
+Figs.~1, 3 & \lean{Witness.four_witnesses} (Figure 3) & O, Figs.~1, 2\\
+4.1, 4.2 & \lean{potential}, \lean{level_law}, \lean{class_law} & 3.1, 3.2\\
+Figure 4 & \lean{Witness.level_sums}, \lean{Witness.surrounded} & Figure 3\\
+5.1, 5.2 & \lean{net_zero}, \lean{net_one}, \lean{nine_le_of_net}, \lean{ten_le_of_net} & 4.1, 4.2\\
+5.3 & \lean{nine_nonmult_of_dvd}, \lean{nine_nonmult_of_not_dvd}, \lean{Witness.nine_rect} & 4.3\\
+\end{tabular}\par\nobreak\vspace{-1pt}\end{center}
 
-From an empty build directory the two long computations took about 4 and 9 minutes here, each below 4~GiB of memory. A third kernel, con-ron, ran out of memory at 12~GiB here on version~4 and decided nothing.
-
-\begin{leantable}[Lean name (namespace \texttt{TileGcd})]
-\lean{delete_seven}, \lean{Witness.eight_deletions_change} & Theorems 1.1, 1.2\\
-\lean{nine_nonmult_odd}, \lean{eight_nonmult_two}, \lean{eight_nonmult_modulus} & Theorem 1.3\\
-\lean{delete_eight} & Theorem 1.4\\
-\lean{nine_ten}, \lean{Witness.nine_deletions_change}, \lean{Witness.ten_deletions_change} & Theorem 1.5\\
-\lean{scale}, \lean{transfer} & Theorem 2.1\\
-\lean{exists_rect}, \lean{Packed.rational} & Theorem 2.2\\
-\lean{potential}, \lean{level_law}, \lean{class_law} & Theorems 3.1, 3.2\\
-\lean{nine_nonmult_of_dvd}, \lean{nine_nonmult_of_not_dvd}, \lean{Witness.nine_rect} & Theorem 4.3, \S5\\
-\lean{Witness.level_sums}, \lean{Witness.surrounded} & Figure 3, \S5\\
-\lean{three_nonmult}, \lean{delete_two} & Theorem 6.1\\
-\lean{Witness.sharp_two}, \lean{Witness.three_deletions_change} & Theorem 6.2\\
-\lean{six_nonmult}, \lean{six_nonmult_rect}, \lean{card_mod_three}, \lean{five_nonmult_of_three} & Theorem 6.3\\
-\lean{Witness.witness_three}, and the same for \lean{five}, \lean{seven}, \lean{eleven} & table in Section 6\\
-\lean{Repeated.modulus_bound}, \lean{Repeated.prime_le} & Theorem 7.1(a), (b)\\
-\lean{Repeated.prime_lt_two_pow}, \lean{Repeated.delete_factor_le} & Theorem 7.1(b), (c)\\
-\lean{delete_eight_two_pow} & powers of two, \S7\\
-\lean{Repeated.prime_lt_sq}, \lean{Repeated.prime_lt_four_pow} & Theorem 7.2\\
-\lean{Catalogue.five_dvd} and five more & six squares, \S8\\
-\end{leantable}
-
-\subsection*{Changes in version 5}
-
-Theorem~2.2 was a citation and an informal remark before. Section~7 is new. Theorem~6.3(c) now gives five nonmultiples of $3$ for all rectangles, before only for $WH\equiv2\pmod3$. The other theorems are those of version~4, which proved seven
-deletions; version~3 \cite{5} had proved five.
+\vspace{-9pt}\begin{center}\footnotesize\renewcommand{\arraystretch}{.96}
+\begin{tabular}{@{}p{19mm}>{\raggedright\arraybackslash}p{103mm}p{22mm}@{}}
+6.1 & \lean{Net.two_le}, \lean{Net.three_le} & 5.1\\
+6.2 & \lean{ten_nonmult_rect}, \lean{ten_nonmult} & new\\
+7.1 & \lean{three_nonmult}, \lean{delete_two} & 6.1\\
+7.2 & \lean{Witness.sharp_two}, \lean{Witness.three_deletions_change} & 6.2\\
+7.3 & \lean{eight_nonmult_of_dvd}, \lean{six_nonmult_rect}, \lean{card_mod_three}, \lean{five_nonmult_of_three} & 6.3; 6 in (a)\\
+Table, \S7 & \lean{Witness.witness_three}, and the same for \lean{five}, \lean{seven}, \lean{eleven} & Table, \S6\\
+8.1 & \lean{Repeated.modulus_bound}, \lean{Repeated.prime_le}, \lean{Repeated.prime_lt_two_pow}, \lean{Repeated.delete_factor_le} & 7.1\\
+8.2 & \lean{Repeated.prime_lt_sq}, \lean{Repeated.prime_lt_four_pow} & 7.2\\
+\S8 & \lean{delete_eight_two_pow} & \S7\\
+\S9 & \lean{Catalogue.five_dvd} and five more & \S8\\
+Figs.~5, 6, 7 & & Figs.~4, 1, 5\\
+\bottomrule
+\end{tabular}\end{center}
 
 \references
 \bibentry{1}{S.~E.~Anderson, \href{https://www.squaring.net/sq/ss/s-pss.html}{\emph{`Special' perfect squared squares}}, section ``Element parity counts in PSSs'', and the catalogues of \href{https://www.squaring.net/sq/ss/spss/spss.html}{simple} and \href{https://www.squaring.net/sq/ss/cpss/cpss.html}{compound} perfect squared squares, squaring.net, read 22~December 2026.}
@@ -985,23 +1148,22 @@ deletions; version~3 \cite{5} had proved five.
 \bibentry{3}{C.~J.~Bouwkamp, \href{https://dwc.knaw.nl/DL/publications/PU00018294.pdf}{\emph{On the dissection of rectangles into squares, II}}, Proc.\ Kon.\ Ned.\ Akad.\ Wetensch. \textbf{50} (1947), 58--71.}
 \bibentry{4}{A.~J.~W.~Duijvestijn, \href{https://doi.org/10.1016/0095-8956(78)90041-2}{\emph{Simple perfect squared square of lowest order}}, J.\ Combin.\ Theory Ser.~B \textbf{25} (1978), 240--243.}
 \bibentry{5}{Sinity, \href{https://hexagonmath.org/2612.05700v2}{\emph{The tile gcd of perfect squared rectangles under deletion}}, version~3, Hexagon 2612.05700v2, 2026.}
-\bibentry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{\emph{Odd tiles in a perfect squared square}}, Hexagon 2612.05367, 2026. Lean source: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
-\bibentry{7}{E.~W.~Weisstein, \href{https://mathworld.wolfram.com/PerfectSquareDissection.html}{\emph{Perfect square dissection}}, MathWorld.}
-\bibentry{8}{M.~Dehn, \href{https://doi.org/10.1007/BF01444289}{\emph{\"Uber Zerlegung von Rechtecken in Rechtecke}}, Math.\ Ann. \textbf{57} (1903), 314--332.}
-\bibentry{9}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{\emph{Tiling rectangles and the plane using squares of integral sides}}, Mathematics \textbf{12}(7) (2024), 1027.}
-\bibentry{10}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
-\bibentry{11}{I.~Feshchenko, D.~Radchenko, L.~Radzivilovsky and M.~Tantsiura, \href{https://arxiv.org/abs/0809.1883}{\emph{Dissecting brick into bars}}, arXiv:0809.1883, 2008. Kanel-Belov's proof is in Section~3.}
-\bibentry{12}{R.~Kenyon, \href{https://arxiv.org/abs/math/9411215}{\emph{Tiling a rectangle with the fewest squares}}, J.\ Combin.\ Theory Ser.~A \textbf{76} (1996), 272--291; arXiv:math/9411215.}
-\bibentry{13}{T.~Keleti, S.~Lacina, C.~Liu, M.~Liu and J.~R.~Tuir\'an~Rangel, \href{https://arxiv.org/abs/2201.11545}{\emph{Tiling of rectangles with squares and related problems via Diophantine approximation}}, arXiv:2201.11545, 2022.}
-\bibentry{14}{C.~Freiling and D.~Rinne, \href{https://intlpress.com/site/pub/files/_fulltext/journals/mrl/1994/0001/0005/MRL-1994-0001-0005-a003.pdf}{\emph{Tiling a square with similar rectangles}}, Math.\ Res.\ Lett. \textbf{1} (1994), 547--558.}
-\bibentry{15}{J.~H.~Conway, \emph{Mrs Perkins's quilt}, Proc.\ Cambridge Philos.\ Soc. \textbf{60} (1964), 363--368. Not seen by us; cited after \cite{13}.}
-\bibentry{16}{D.~Fomin, \href{https://arxiv.org/abs/2103.10523}{\emph{Elementary proof for the bounds of the complexity of a planar multigraph and the size of a prime rectangular squaring}}, arXiv:2103.10523, 2021.}
+\bibentry{6}{Sinity, \href{https://hexagonmath.org/2612.05367}{\emph{Odd tiles in a perfect squared square}}, Hexagon 2612.05367, version~2, 2026. Lean proof: \href{https://github.com/Sinity/odd-tiles}{github.com/Sinity/odd-tiles}.}
+\bibentry{7}{M.~Dehn, \href{https://doi.org/10.1007/BF01444289}{\emph{\"Uber Zerlegung von Rechtecken in Rechtecke}}, Math.\ Ann. \textbf{57} (1903), 314--332.}
+\bibentry{8}{B.~Sadeghi Bigham, M.~Davoodi Monfared, S.~Mazaheri and J.~Kheyrabadi, \href{https://doi.org/10.3390/math12071027}{\emph{Tiling rectangles and the plane using squares of integral sides}}, Mathematics \textbf{12}(7) (2024), 1027.}
+\bibentry{9}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
+\bibentry{10}{I.~Feshchenko, D.~Radchenko, L.~Radzivilovsky and M.~Tantsiura, \href{https://arxiv.org/abs/0809.1883}{\emph{Dissecting brick into bars}}, arXiv:0809.1883, 2008. Kanel-Belov's proof is in Section~3.}
+\bibentry{11}{R.~Kenyon, \href{https://arxiv.org/abs/math/9411215}{\emph{Tiling a rectangle with the fewest squares}}, J.\ Combin.\ Theory Ser.~A \textbf{76} (1996), 272--291; arXiv:math/9411215.}
+\bibentry{12}{T.~Keleti, S.~Lacina, C.~Liu, M.~Liu and J.~R.~Tuir\'an~Rangel, \href{https://arxiv.org/abs/2201.11545}{\emph{Tiling of rectangles with squares and related problems via Diophantine approximation}}, arXiv:2201.11545, 2022.}
+\bibentry{13}{C.~Freiling and D.~Rinne, \href{https://intlpress.com/site/pub/files/_fulltext/journals/mrl/1994/0001/0005/MRL-1994-0001-0005-a003.pdf}{\emph{Tiling a square with similar rectangles}}, Math.\ Res.\ Lett. \textbf{1} (1994), 547--558.}
+\bibentry{14}{J.~H.~Conway, \emph{Mrs Perkins's quilt}, Proc.\ Cambridge Philos.\ Soc. \textbf{60} (1964), 363--368. Not seen by us; cited after \cite{12}.}
+\bibentry{15}{D.~Fomin, \href{https://arxiv.org/abs/2103.10523}{\emph{Elementary proof for the bounds of the complexity of a planar multigraph and the size of a prime rectangular squaring}}, arXiv:2103.10523, 2021.}
 \provenance{Sinity directed the project. The mathematics, the Lean formalization, the computations and
 this text were produced by AI systems: OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude
 (Fable~5.2, Opus~5.5 and Opus~5.6). The correctness of the theorems rests on
-the Lean verification, whose scope Section~9 states; no human mathematical review has taken place. Code is released under
+the Lean verification, whose scope Section~10 states; no human mathematical review has taken place. Code is released under
 Apache-2.0 and this paper under CC~BY~4.0.}
 \vspace{6pt}
 {\small\sffamily\color{muted}\textbf{MSC 2020:} 52C20 (primary); 05B45, 11A05, 68V15.\quad
-\textbf{Keywords:} perfect squared square, perfect squared rectangle, greatest common divisor, Lean, Mathlib.\par}
+\textbf{Keywords:} perfect squared square, perfect squared rectangle, odd tiles, greatest common divisor, Lean, Mathlib.\par}
 \end{document}

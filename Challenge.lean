@@ -30,6 +30,8 @@ divisor of the remaining sides, `S.gcd id`, can change. The main results:
 * in a primitive perfect squared square (gcd one) every odd prime fails to
   divide at least nine sides, so eight deletions can multiply the gcd only by a
   power of two, at most 64;
+* every prime greater than three fails to divide at least ten sides, and at least eight sides are
+  odd, nine if the side of the board is odd;
 * for the prime three the exact minimum is nine if three divides the side of the
   board and ten otherwise;
 * on rectangles, deleting two tiles never changes the gcd and three can;
@@ -175,6 +177,18 @@ theorem nine_ten {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) :
     9 + (if 3 ∣ n then 0 else 1) ≤ (nonmult 3 S).card := by
   sorry
 
+/-- In a primitive perfect squared square of side `n`, at least eight sides are odd, and at least
+nine if `n` is odd. -/
+theorem eight_nine {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) :
+    8 + n % 2 ≤ (nonmult 2 S).card := by
+  sorry
+
+/-- In a primitive perfect squared square, at least ten sides are not divisible by a prime
+`p ≥ 5`. -/
+theorem ten_nonmult {n p : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) (pp : p.Prime)
+    (h5 : 5 ≤ p) : 10 ≤ (nonmult p S).card := by
+  sorry
+
 /-! ## Rectangles -/
 
 /-- In a primitive perfect squared rectangle, every modulus `m ≥ 2` (prime or
@@ -193,6 +207,18 @@ theorem delete_two (h : Rect W H S x y) {D : Finset ℕ} (hc : D.card ≤ 2) :
 least six sides are not multiples of `m`. -/
 theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 ≤ m)
     (hW : m ∣ W) (hH : m ∣ H) : 6 ≤ (nonmult m S).card := by
+  sorry
+
+/-- If `m ≥ 2` divides both sides of a primitive perfect squared rectangle, at least eight sides
+are not multiples of `m`. -/
+theorem eight_nonmult_of_dvd (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 ≤ m)
+    (hW : m ∣ W) (hH : m ∣ H) : 8 ≤ (nonmult m S).card := by
+  sorry
+
+/-- If a prime `p ≥ 5` divides both sides of a primitive perfect squared rectangle, at least ten
+sides are not divisible by `p`. -/
+theorem ten_nonmult_rect {p : ℕ} (h : Rect W H S x y) (hg : S.gcd id = 1) (pp : p.Prime)
+    (h5 : 5 ≤ p) (hW : p ∣ W) (hH : p ∣ H) : 10 ≤ (nonmult p S).card := by
   sorry
 
 /-- A primitive perfect squared rectangle whose sides are congruent modulo a
@@ -294,6 +320,12 @@ theorem eight_deletions_change : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
     Rect 110 110 S x y ∧ S.card = 22 ∧ S.gcd id = 1 ∧
       nonmult 2 S = {3, 7, 13, 15, 17, 21, 23, 27} ∧ (nonmult 2 S).card = 8 ∧
       (S \ nonmult 2 S).gcd id = 2 := by
+  sorry
+
+/-- A primitive perfect squared square of side 139 with exactly nine odd sides, so `eight_nine` is
+sharp for odd `n`. -/
+theorem nine_odd : ∃ (S : Finset ℕ) (x y : ℕ → ℕ),
+    Rect 139 139 S x y ∧ S.gcd id = 1 ∧ (nonmult 2 S).card = 9 := by
   sorry
 
 /-- Nine deletions can triple the gcd: a square of order 29 whose side is

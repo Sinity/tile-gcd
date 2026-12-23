@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "The tile gcd of perfect squared rectangles under deletion"
+  name: "Odd tiles and the gcd of a perfect squared square"
   description: >-
     A perfect squared rectangle is a rectangle dissected into at least two
     squares of distinct integer sides; a perfect squared square is one whose
@@ -13,7 +13,9 @@ project:
     odd prime into the gcd. The proof bounds each prime: in a primitive perfect
     squared square every odd prime fails to divide at least nine sides, at
     least eight sides are odd, and every modulus m >= 2 fails to divide at
-    least eight sides. For the prime 3 the minimum is nine if 3 divides the side
+    least eight sides. If the side of the board is odd, at least nine sides are
+    odd. Every prime p >= 5 fails to divide at least ten sides, also in a
+    primitive rectangle with both sides divisible by p. For the prime 3 the minimum is nine if 3 divides the side
     of the board and ten otherwise, attained on squares of side 1026 and 316.
     The bound nine also holds for primitive rectangles with both board sides
     divisible by the odd prime, and is attained for 3 on a 195 x 141 rectangle.
@@ -22,7 +24,7 @@ project:
     residue class of heights. On rectangles, deleting two tiles never changes
     the gcd, every m >= 2 fails to divide at least three sides in the primitive
     case, and Bouwkamp's 259 x 261 rectangle shows that both are sharp, the
-    second for m = 2. Further bounds for primitive rectangles: at least six
+    second for m = 2. Further bounds for primitive rectangles: at least eight
     sides are not multiples of m >= 2 if m divides both board sides; at least
     six are not divisible by a prime p >= 5 if the board sides are congruent
     modulo p; at least five are not divisible by 3. The number of sides not divisible by 3 is congruent to the area modulo 3.
@@ -52,7 +54,7 @@ sources:
   - title: "The dissection of rectangles into squares"
     authors: ["R. L. Brooks", "C. A. B. Smith", "A. H. Stone", "W. T. Tutte"]
     type: paper
-    relationship: background
+    relationship: adapts
     id: "https://doi.org/10.1215/S0012-7094-40-00718-9"
     note: "Classical theory; the 69 x 61 rectangle of order nine."
   - title: "On the dissection of rectangles into squares, II"
@@ -81,11 +83,11 @@ sources:
     note: "The eight-and-nine odd tile bound. Its Lean proof (github.com/Sinity/odd-tiles) is adapted here as SquareParity.lean, with definitions exposed; the deletion theorems are new."
 status:
   scope: >-
-    The 41 theorems listed in comparator.json, without hypotheses beyond those
+    The 46 theorems listed in comparator.json, without hypotheses beyond those
     stated. Not formalized: whether eight deletions can multiply the gcd by
     four or more; exact minima for primes p >= 5; rectangle minima beyond
-    p = 2 and 3; whether six is attained in six_nonmult for powers of two and
-    in six_nonmult_rect. The computations about these in Section 8 of the
+    p = 2 and 3; whether eight is attained in eight_nonmult_of_dvd for powers
+    of two from 4 on, and six in six_nonmult_rect. The computations about these in Section 9 of the
     paper are evidence only and no theorem depends on them.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -98,7 +100,8 @@ automation:
       tool_setup: >-
         Coordinated agents developed the arguments, checked prior work, wrote
         the Lean proofs, the exact Python computations and the paper. Lean's
-        kernel and NanoDa accepted the proofs through Comparator; a local
+        kernel and NanoDa accepted the 41 statements of version 5 through Comparator;
+        the five new ones of version 6 have not been checked that way. A local
         con-ron replay of version 4 ran out of memory and decided nothing.
       prompting_notes: "Investigate which deletions of tiles preserve the gcd of a perfect squared square, with Lean verification."
   spend_usd: "Subscription usage, cost not separately measured."
@@ -109,7 +112,7 @@ fidelity:
   divergences: >-
     Square boards are stated as Rect n n; the grid model indexes tiles by their
     distinct integer sides. The paper's proofs are informal summaries of the
-    Lean proofs. Lemma 4.1, Theorem 4.2 and Lemma 5.1 of the paper are proved in
+    Lean proofs. Lemmas 5.1 and 6.1 and Theorem 5.2 of the paper are proved in
     the Solution about the structure Net and are not restated in Challenge.lean.
 review:
   status: agent-reviewed
@@ -122,35 +125,35 @@ alignment:
       lean: "TileGcd.delete_seven"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.2"
+    - source: "paper, Theorem 1.4"
       lean: "TileGcd.Witness.eight_deletions_change"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.3"
+    - source: "paper, Theorem 1.2"
       lean: "TileGcd.nine_nonmult_odd"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.3"
+    - source: "paper, Theorem 1.2"
       lean: "TileGcd.eight_nonmult_two"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.3"
+    - source: "paper, Theorem 1.2"
       lean: "TileGcd.eight_nonmult_modulus"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.4"
+    - source: "paper, Theorem 1.3"
       lean: "TileGcd.delete_eight"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.5"
+    - source: "paper, Theorem 1.2"
       lean: "TileGcd.nine_ten"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.5"
+    - source: "paper, Theorem 1.4"
       lean: "TileGcd.Witness.nine_deletions_change"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 1.5"
+    - source: "paper, Theorem 1.4"
       lean: "TileGcd.Witness.ten_deletions_change"
       module: "TileGcd"
       status: proved
@@ -162,75 +165,75 @@ alignment:
       lean: "TileGcd.transfer"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 3.1"
+    - source: "paper, Theorem 4.1"
       lean: "TileGcd.potential"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 3.2(a)"
+    - source: "paper, Theorem 4.2(a)"
       lean: "TileGcd.level_law"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 3.2(b)"
+    - source: "paper, Theorem 4.2(b)"
       lean: "TileGcd.class_law"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 4.3"
+    - source: "paper, Theorem 5.3"
       lean: "TileGcd.nine_nonmult_of_dvd"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 4.3"
+    - source: "paper, Theorem 5.3"
       lean: "TileGcd.nine_nonmult_of_not_dvd"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 5, examples"
+    - source: "paper, Theorem 5.3, example for p = 3"
       lean: "TileGcd.Witness.nine_rect"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.1"
+    - source: "paper, Theorem 7.1"
       lean: "TileGcd.three_nonmult"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.1"
+    - source: "paper, Theorem 7.1"
       lean: "TileGcd.delete_two"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.2"
+    - source: "paper, Theorem 7.2"
       lean: "TileGcd.Witness.sharp_two"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.2"
+    - source: "paper, Theorem 7.2"
       lean: "TileGcd.Witness.three_deletions_change"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.3(a)"
+    - source: "paper, Theorem 7.3(a), with six in place of eight"
       lean: "TileGcd.six_nonmult"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.3(b)"
+    - source: "paper, Theorem 7.3(b)"
       lean: "TileGcd.six_nonmult_rect"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.3(c)"
+    - source: "paper, Theorem 7.3(c)"
       lean: "TileGcd.card_mod_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.3(c)"
+    - source: "paper, Theorem 7.3(c)"
       lean: "TileGcd.five_nonmult_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 6, table"
+    - source: "paper, Section 7, table"
       lean: "TileGcd.Witness.witness_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 6, table"
+    - source: "paper, Section 7, table"
       lean: "TileGcd.Witness.witness_five"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 6, table"
+    - source: "paper, Section 7, table"
       lean: "TileGcd.Witness.witness_seven"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 6, table"
+    - source: "paper, Section 7, table"
       lean: "TileGcd.Witness.witness_eleven"
       module: "TileGcd"
       status: proved
@@ -238,48 +241,68 @@ alignment:
       lean: "TileGcd.exists_rect"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 6.3(c)"
+    - source: "paper, Theorem 7.3(c)"
       lean: "TileGcd.five_nonmult_of_three"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.1(a)"
+    - source: "paper, Theorem 8.1(a)"
       lean: "TileGcd.Repeated.modulus_bound"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.1(b)"
+    - source: "paper, Theorem 8.1(b)"
       lean: "TileGcd.Repeated.prime_le"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.1(b)"
+    - source: "paper, Theorem 8.1(b)"
       lean: "TileGcd.Repeated.prime_lt_two_pow"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.1(c)"
+    - source: "paper, Theorem 8.1(c)"
       lean: "TileGcd.Repeated.delete_factor_le"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 7, eight deletions"
+    - source: "paper, Section 8, eight deletions"
       lean: "TileGcd.delete_eight_two_pow"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.2"
+    - source: "paper, Theorem 8.2"
       lean: "TileGcd.Repeated.prime_lt_sq"
       module: "TileGcd"
       status: proved
-    - source: "paper, Theorem 7.2"
+    - source: "paper, Theorem 8.2"
       lean: "TileGcd.Repeated.prime_lt_four_pow"
       module: "TileGcd"
       status: proved
-    - source: "paper, Figure 3"
+    - source: "paper, Figure 4"
       lean: "TileGcd.Witness.level_sums"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 5"
+    - source: "paper, Figure 4"
       lean: "TileGcd.Witness.surrounded"
       module: "TileGcd"
       status: proved
-    - source: "Odd tiles in a perfect squared square, figure of four witnesses"
+    - source: "paper, Figure 3"
       lean: "TileGcd.Witness.four_witnesses"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 1.2"
+      lean: "TileGcd.eight_nine"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 1.2"
+      lean: "TileGcd.ten_nonmult"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 1.4"
+      lean: "TileGcd.Witness.nine_odd"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 6.2"
+      lean: "TileGcd.ten_nonmult_rect"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 7.3(a)"
+      lean: "TileGcd.eight_nonmult_of_dvd"
       module: "TileGcd"
       status: proved
 acknowledgements: "C. J. Bouwkamp, A. J. W. Duijvestijn, Stuart E. Anderson and the squaring.net catalogues, J. DeVincentis, and the Lean and Mathlib communities."

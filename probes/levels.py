@@ -1,5 +1,5 @@
 """Search for level graphs with few edges, for an unknown odd prime, in exact integers.
-An independent check of Section 5 of the paper; not used by Lean.
+An independent check of Section 6 of the paper; not used by Lean.
 Usage: python3 levels.py K R V   (K nonmultiples, R=0 if p | n, R=1 if not, V=2)."""
 import sys
 from fractions import Fraction

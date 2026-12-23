@@ -22,6 +22,8 @@ public import TileGcd.Nonmultiples
 public import TileGcd.Eight
 public import TileGcd.Rectangle
 public import TileGcd.Catalogue
+public import TileGcd.Odd
+public import TileGcdTen.Main
 
 @[expose] public section
 
@@ -97,3 +99,13 @@ public import TileGcd.Catalogue
 #print axioms TileGcd.Catalogue.seven_not_dvd
 #print axioms TileGcd.Catalogue.eleven_dvd
 #print axioms TileGcd.Catalogue.eleven_not_dvd
+#print axioms TileGcd.net_zero
+#print axioms TileGcd.net_one
+#print axioms TileGcd.Level.Net.two_le
+#print axioms TileGcd.Level.Net.three_le
+#print axioms TileGcd.Level.parts_sound
+#print axioms TileGcd.eight_nonmult_of_dvd
+#print axioms TileGcd.eight_nine
+#print axioms TileGcd.Witness.nine_odd
+#print axioms TileGcd.ten_nonmult_rect
+#print axioms TileGcd.ten_nonmult

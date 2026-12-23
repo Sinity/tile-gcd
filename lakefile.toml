@@ -14,3 +14,7 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "TileGcd"
 roots = ["SquareParity", "TileGcd"]
+
+[[lean_lib]]
+name = "TileGcdTen"
+moreLeanArgs = ["-M3800"]
