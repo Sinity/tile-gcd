@@ -10,7 +10,7 @@ The numbers are side lengths. Left: Duijvestijn's square 110A of side 110 has gc
 
 The reason is a bound for each prime. In a *primitive* perfect squared square (sides with gcd 1), every odd prime fails to divide at least **nine** sides, and at least eight sides are odd. For the prime 3 the exact minimum is nine if 3 divides the side of the board and ten otherwise.
 
-Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/95f589af-1a24-44a4-a80a-fd0239b32595). New in version 5: the step from real to integer sides is proved in Lean, large primes have more nonmultiples, and at least five sides of a primitive rectangle are not divisible by 3.
+Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/95f589af-1a24-44a4-a80a-fd0239b32595) · [Palomar registry entry for version 4](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=1). New in version 5: the step from real to integer sides is proved in Lean, large primes have more nonmultiples, and at least five sides of a primitive rectangle are not divisible by 3.
 
 ## What is proved in Lean
 
