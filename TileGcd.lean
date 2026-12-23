@@ -23,6 +23,7 @@ public import TileGcd.Eight
 public import TileGcd.Rectangle
 public import TileGcd.Catalogue
 public import TileGcd.Odd
+public import TileGcd.Four
 public import TileGcdTen.Main
 
 @[expose] public section
@@ -109,3 +110,6 @@ public import TileGcdTen.Main
 #print axioms TileGcd.Witness.nine_odd
 #print axioms TileGcd.ten_nonmult_rect
 #print axioms TileGcd.ten_nonmult
+#print axioms TileGcd.ten_nonmult_four
+#print axioms TileGcd.nine_nonmult_four
+#print axioms TileGcd.delete_eight_double

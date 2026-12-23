@@ -9,12 +9,12 @@ project:
     every dissection is its gcd times a primitive one, compatibly with deleting
     tiles. The main theorem says that deleting at most seven tiles from a
     perfect squared square never changes the gcd of the sides; a square of side
-    110 shows that eight deletions can. Deleting at most eight tiles brings no
-    odd prime into the gcd. The proof bounds each prime: in a primitive perfect
+    110 shows that eight deletions can. Deleting at most eight tiles leaves the
+    gcd unchanged or doubles it. The proof bounds each prime: in a primitive perfect
     squared square every odd prime fails to divide at least nine sides, at
     least eight sides are odd, and every modulus m >= 2 fails to divide at
     least eight sides. If the side of the board is odd, at least nine sides are
-    odd. Every prime p >= 5 fails to divide at least ten sides, also in a
+    odd. At least nine sides are not divisible by 4. Every prime p >= 5 fails to divide at least ten sides, also in a
     primitive rectangle with both sides divisible by p. For the prime 3 the minimum is nine if 3 divides the side
     of the board and ten otherwise, attained on squares of side 1026 and 316.
     The bound nine also holds for primitive rectangles with both board sides
@@ -25,7 +25,8 @@ project:
     the gcd, every m >= 2 fails to divide at least three sides in the primitive
     case, and Bouwkamp's 259 x 261 rectangle shows that both are sharp, the
     second for m = 2. Further bounds for primitive rectangles: at least eight
-    sides are not multiples of m >= 2 if m divides both board sides; at least
+    sides are not multiples of m >= 2 if m divides both board sides, and at
+    least ten are not multiples of 4 if 4 divides both; at least
     six are not divisible by a prime p >= 5 if the board sides are congruent
     modulo p; at least five are not divisible by 3. The number of sides not divisible by 3 is congruent to the area modulo 3.
     Four explicit rectangles have exactly 5, 6, 7 and 8 sides not divisible by
@@ -37,8 +38,7 @@ project:
     does not divide all sides is at most binom(k, k/2), and less than 2^k in a
     square; a prime that divides a tile but neither side of the rectangle is
     less than binom(k, k/2)^2 and 4^k. Deleting d tiles, not all, from a square
-    multiplies the gcd by at most binom(d, d/2), and deleting at most eight
-    from a perfect one by one of 1, 2, 4, ..., 64. Three statements check
+    multiplies the gcd by at most binom(d, d/2). Three statements check
     numbers in the figures.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
@@ -83,12 +83,11 @@ sources:
     note: "The eight-and-nine odd tile bound. Its Lean proof (github.com/Sinity/odd-tiles) is adapted here as SquareParity.lean, with definitions exposed; the deletion theorems are new."
 status:
   scope: >-
-    The 46 theorems listed in comparator.json, without hypotheses beyond those
-    stated. Not formalized: whether eight deletions can multiply the gcd by
-    four or more; exact minima for primes p >= 5; rectangle minima beyond
-    p = 2 and 3; whether eight is attained in eight_nonmult_of_dvd for powers
-    of two from 4 on, and six in six_nonmult_rect. The computations about these in Section 9 of the
-    paper are evidence only and no theorem depends on them.
+    The 49 theorems listed in comparator.json, without hypotheses beyond those
+    stated. Not formalized: exact minima for primes p >= 5; rectangle minima
+    beyond p = 2 and 3; whether nine is attained in
+    nine_nonmult_four; whether six is attained in six_nonmult_rect. The
+    computations about these in Section 9 of the paper are evidence only and no theorem depends on them.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -101,7 +100,7 @@ automation:
         Coordinated agents developed the arguments, checked prior work, wrote
         the Lean proofs, the exact Python computations and the paper. Lean's
         kernel and NanoDa accepted the 41 statements of version 5 through Comparator;
-        the five new ones of version 6 have not been checked that way. A local
+        the eight new ones of version 6 have not been checked that way. A local
         con-ron replay of version 4 ran out of memory and decided nothing.
       prompting_notes: "Investigate which deletions of tiles preserve the gcd of a perfect squared square, with Lean verification."
   spend_usd: "Subscription usage, cost not separately measured."
@@ -261,7 +260,7 @@ alignment:
       lean: "TileGcd.Repeated.delete_factor_le"
       module: "TileGcd"
       status: proved
-    - source: "paper, Section 8, eight deletions"
+    - source: "version 5 of the paper, Section 7; weaker than Theorem 1.3 of the present version"
       lean: "TileGcd.delete_eight_two_pow"
       module: "TileGcd"
       status: proved
@@ -303,6 +302,18 @@ alignment:
       status: proved
     - source: "paper, Theorem 7.3(a)"
       lean: "TileGcd.eight_nonmult_of_dvd"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 1.3"
+      lean: "TileGcd.delete_eight_double"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 4.3(b) and Theorem 1.2(d)"
+      lean: "TileGcd.nine_nonmult_four"
+      module: "TileGcd"
+      status: proved
+    - source: "paper, Theorem 4.3(a)"
+      lean: "TileGcd.ten_nonmult_four"
       module: "TileGcd"
       status: proved
 acknowledgements: "C. J. Bouwkamp, A. J. W. Duijvestijn, Stuart E. Anderson and the squaring.net catalogues, J. DeVincentis, and the Lean and Mathlib communities."

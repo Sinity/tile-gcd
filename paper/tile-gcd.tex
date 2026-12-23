@@ -175,13 +175,12 @@
 \lead{Abstract.}
 A perfect squared square is a square dissected into at least two squares of
 distinct integer sides. We prove that deleting any seven of the tiles never changes the
-greatest common divisor of the sides. Seven is best possible: in a square
+greatest common divisor of the sides, and that deleting eight can at most double it. This is best possible: in a square
 of side $110$, deleting the eight odd tiles changes the gcd from $1$ to~$2$.
-The reason is a bound for each prime. If the sides have gcd one, at least eight of them are odd, and
+The reason is a bound for each prime and for $4$. If the sides have gcd one, at least eight of them are odd, and
 at least nine if the side of the board is odd. At least nine are not divisible by $3$ if $3$ divides the side of the
 board, and at least ten otherwise. These four bounds are sharp. For every prime from $5$ on, at least ten sides are not
-divisible by it. Hence eight deletions
-can multiply the gcd only by a power of two. For rectangles, two deletions never change the
+divisible by it, and at least nine are not divisible by $4$. For rectangles, two deletions never change the
 gcd and three can. We also bound a prime that divides the board or a tile by the number of sides that it does not divide.
 All numbered theorems and the examples are verified in Lean~4 with Mathlib.\par}
 
@@ -200,15 +199,20 @@ missing entry can change the answer. In a perfect squared square, it takes eight
 \thmbox{THEOREM 1.1}{Deleting at most seven tiles from a perfect squared square never changes the gcd of the
 sides.\leanend{delete_seven}}
 
-The question is about one prime at a time. In a primitive dissection, a set of deleted tiles leaves only multiples of $p$ exactly when it
-contains all sides that $p$ does not divide. How many are there?
+Eight deletions can change it, but only in one way: they leave the gcd as it was or double it (Theorem~1.3).
 
-\thm{1.2}{eight_nine, nine_ten, ten_nonmult, eight_nonmult_modulus}
+The question is about one modulus at a time. In a primitive dissection, a set of deleted tiles leaves only multiples of $m$ exactly when it
+contains all sides that $m$ does not divide. How many are there?
+
+\thm{1.2}{eight_nine, nine_ten, ten_nonmult, nine_nonmult_four}
 In a primitive perfect squared square of side $n$,\\
 \textup{(a)} at least eight sides are odd if $n$ is even, and at least nine if $n$ is odd;\\
 \textup{(b)} at least nine sides are not divisible by $3$ if $3\mid n$, and at least ten if $3\nmid n$;\\
-\textup{(c)} for every prime $p\ge5$, at least ten sides are not divisible by $p$.\\
-The bounds in \textup{(a)} and \textup{(b)} are attained. Every modulus $m\ge2$, prime or not, fails to divide at least eight sides.\upr
+\textup{(c)} for every prime $p\ge5$, at least ten sides are not divisible by $p$;\\
+\textup{(d)} at least nine sides are not divisible by $4$.\\
+The bounds in \textup{(a)} and \textup{(b)} are attained.\upr
+
+So every modulus $m\ge3$ fails to divide at least nine sides, because $m$ is divisible by $4$ or by an odd prime. Only $m=2$ can have exactly eight nonmultiples.
 
 \noindent\begin{minipage}{\linewidth}
 \noindent\begin{minipage}[t]{.487\linewidth}\centering
@@ -318,10 +322,10 @@ The bounds in \textup{(a)} and \textup{(b)} are attained. Every modulus $m\ge2$,
 among them are the tile of side~3 on the left and the tile of side~1 on the right. Left: Duijvestijn's square 110A \cite{1}. Right: the square listed in \cite{1} with the code beginning $80,59,21,38$.}
 \end{minipage}
 
-\thm{1.3}{delete_eight}
-Let $D$ be a set of at most eight tiles of a perfect squared square and $g$ the gcd of
-the sides. No odd prime $p$ satisfies $pg\mid\gcd(S\setminus D)$, where $S$ is the set of all sides: eight deletions can
-multiply the gcd only by a power of two.\upr
+\thm{1.3}{delete_eight_double}
+Deleting at most eight tiles from a perfect squared square leaves the gcd of the sides unchanged or doubles it.\upr
+
+Both happen, by Theorem~1.4(a). So Theorems 1.1 and~1.3 settle the first eight deletions: seven do nothing, and the eighth can only bring in a factor~$2$.
 
 \thm{1.4}{Witness.eight_deletions_change, Witness.nine_odd, Witness.nine_deletions_change, Witness.ten_deletions_change}
 There are primitive perfect squared squares\\
@@ -336,6 +340,7 @@ from its lower to its upper height. If $p$ does not divide the side of the board
 At each height the signed sides balance modulo~$p$. Over all heights in one residue class they even balance exactly, because a
 multiple of $p$ begins and ends in the same class. And no two edges have the same length. A finite search, valid for all odd primes at once,
 shows that no graph with these properties comes from eight or fewer tiles. Figure~4 shows one with nine. For $p\ge5$ nine tiles are excluded too, some of the graphs only by the area of the board.
+For the modulus $4$ no search is needed. There the balance on one axis and the area modulo $16$ leave only one distribution of eight odd tiles over the residue classes, and in it two tiles have the same side (Theorem~4.3).
 
 Sections 4 to~6 carry this out. Section~7 treats rectangles, where two deletions are the limit. Section~8
 shows by counting spanning trees that large primes need more nonmultiples, and bounds the
@@ -356,8 +361,8 @@ Tutte \cite[(6.22)]{2} proved that at least three sides of a perfect rectangle, 
 are \emph{even}, which is about multiples of $2$, not nonmultiples. Balance at a
 height is Kirchhoff's current law in their network; what we add is to read it modulo
 $p$, where the multiples of $p$ disappear, and to sum it over residue classes. We
-searched arXiv, Hexagon, squaring.net and the web on 22~December 2026, and found no
-earlier statement about deleting tiles or about nonmultiples of an odd prime. We
+searched arXiv, Hexagon, squaring.net and the web on 22 and 23~December 2026, and found no
+earlier statement about deleting tiles or about nonmultiples of $4$ or of an odd prime. We
 claim no priority beyond that search. The main step of Section~8, counting spanning trees, was used for squared rectangles by Conway \cite{14} and Kenyon \cite{11}, and
 the proof of Theorem~2.2 is essentially Kanel-Belov's \cite{10}.
 
@@ -386,9 +391,9 @@ For a set $S$ of sides and an integer $m\ge2$ write
 \nm_m(S)=\{\,i\in S: m\nmid i\,\}
 \]
 for the \emph{nonmultiples} of $m$. In a primitive dissection, deleting a set $D$
-leaves all sides divisible by $p$ exactly when $D$ contains $\nm_p(S)$. So the gcd
+leaves all sides divisible by $m$ exactly when $D$ contains $\nm_m(S)$. So the gcd
 survives every deletion of $k$ tiles as soon as each prime has more than $k$
-nonmultiples. If the board is a square, so is the board of the primitive dissection. By Theorem~2.1, Theorems 1.1 and~1.3 therefore
+nonmultiples, and it is at most doubled if every $m\ge3$ has more than $k$. If the board is a square, so is the board of the primitive dissection. By Theorem~2.1, Theorems 1.1 and~1.3 therefore
 follow from Theorem~1.2.
 
 \subsection*{Real coordinates}
@@ -584,6 +589,31 @@ class, so its term is $0$ already in the integers.\pmark
 
 Part (b) is the point of the method. Modulo $m$ it would follow from (a), but it holds
 exactly, although the multiples of $m$ have been dropped.
+
+\subsection*{Multiples of four}
+
+The first use of the law needs only half a page.
+
+\thm{4.3}{ten_nonmult_four, nine_nonmult_four}
+\textup{(a)} If $4$ divides both sides of a primitive perfect squared rectangle, at least ten sides are not multiples of~$4$.\\
+\textup{(b)} In a primitive perfect squared square, whatever its side, at least nine sides are not multiples of~$4$.\upr
+
+\pf (a) By (3.1) the number of odd sides is a multiple of four, and by Lemma~3.1 it is at least eight. Suppose that at most nine sides are not multiples of~$4$. Then exactly eight are odd, and at most one is
+$2$ modulo~$4$. If there were one, the area would be $8+4\equiv4$ modulo~$8$, but $16\mid WH$. So eight sides are odd, and all others are multiples of~$4$.
+
+\emph{Signed sides.} For an odd side $i$ let $s_i=i$ if $i\equiv1\pmod4$ and $s_i=-i$ if $i\equiv3$. So $s_i\equiv1\pmod4$. The heights of the two ends of the tile lie in neighbouring residue classes $r$ and $r+1$ modulo~$4$, and
+$s_i$ is the height of the end in class $r+1$ minus that of the end in class~$r$. We say that the tile is in group~$r$. Let $k_r$ be the number of tiles in group~$r$, and $a_r$ the sum of their~$s_i$.
+
+\emph{Balance.} In Theorem~4.2(b) with $m=4$, a tile of group $r-1$ contributes $+s_i$ to the class~$r$, and a tile of group~$r$ contributes $-s_i$. The total is $0$, since $4\mid H$. So $a_{r-1}=a_r$, and all four sums are the same integer~$a$.
+
+\emph{Area.} Since $16\mid(s_i-1)^2$, we have $i^2=s_i^2\equiv2s_i-1\pmod{16}$. The squares of the other sides are $0$ modulo~$16$, and so is $WH$. Adding up gives $0\equiv2\cdot4a-8\pmod{16}$, so $a$ is odd.
+
+\emph{Count.} All $s_i$ are $1$ modulo~$4$, so $k_r\equiv a_r=a\pmod4$. Thus $k_0,\dots,k_3$ are odd, congruent to each other modulo~$4$, and have sum~$8$. If they were $3$ modulo~$4$, the sum would be at least~$12$. So they are $1,1,1,5$ in some order. Two groups with one tile each have the same sum~$a$, so
+these two tiles have the same side~$|a|$, a contradiction.
+
+(b) Let $n$ be the side of the board, and suppose that at most eight sides are not multiples of~$4$. By Lemmas 3.1 and~3.2, $n$ is even, exactly eight sides are odd, and all others are multiples of~$4$. Odd squares are $1$ modulo~$8$, so $n^2\equiv0\pmod8$ and $4\mid n$. This contradicts~(a).\pmark
+
+Different sides are needed. A $4\times4$ board with one tile of side $3$ in a corner and seven of side $1$ has eight odd tiles and no others; the groups have $1,1,1,5$ tiles, and $a=1$.
 
 \stitle{5}{Level graphs}
 
@@ -817,12 +847,13 @@ are different, so their squares have a sum greater than the area $n^2$ of the bo
 
 By a count outside Lean, this search visits $194{,}798$ states without the board edge and $542{,}205$ with it. For Lean it is cut into $94$ and $247$ parts.
 
-\lead{End of the proofs.} Theorem~1.2(a) is proved in Section~3, and Theorem~6.2 contains (c). For (b), a square is $0$ or $1$
+\lead{End of the proofs.} Theorem~1.2(a) is proved in Section~3, and Theorem~6.2 contains (c). Part (d) is Theorem~4.3(b). For (b), a square is $0$ or $1$
 modulo $3$ according to whether $3$ divides its side, so $\sum i^2=n^2$ gives
 \[
 |\nm_3(S)|\equiv n^2 \pmod 3 .
 \]
-By Theorem~5.3 the number is at least nine. If $3\nmid n$ it is also $1$ modulo $3$, hence at least ten. A modulus $m$ has at least the nonmultiples of its smallest prime factor.
+By Theorem~5.3 the number is at least nine. If $3\nmid n$ it is also $1$ modulo $3$, hence at least ten.
+So every prime has at least eight nonmultiples. A modulus $m\ge3$ is divisible by $4$ or by an odd prime, whose nonmultiples are also nonmultiples of~$m$, so it has at least nine.
 With Theorem~2.1 this proves Theorems 1.1 and~1.3. The examples of Theorem~1.4 attain the bounds in (a) and (b).\pmark
 
 By Theorem~1.2(c), nine deletions cannot bring a prime $p\ge5$ into the gcd either. They can bring in $3$, by Theorem~1.4(c).
@@ -959,14 +990,14 @@ members cannot tile any rectangle.\par}
 
 Between these extremes the answer depends on the two sides modulo $p$.
 
-\thm{7.3}{eight_nonmult_of_dvd, six_nonmult_rect, card_mod_three, five_nonmult_of_three}
+\thm{7.3}{eight_nonmult_of_dvd, ten_nonmult_four, six_nonmult_rect, card_mod_three, five_nonmult_of_three}
 Consider a primitive perfect squared rectangle.\\
-\textup{(a)} If $m\ge2$ divides both $W$ and $H$, at least eight sides are not multiples of $m$.\\
+\textup{(a)} If $m\ge2$ divides both $W$ and $H$, at least eight sides are not multiples of $m$, and at least ten if $m=4$.\\
 \textup{(b)} If $p\ge5$ is prime and $W\equiv H\pmod p$, at least six sides are not multiples of $p$.\\
 \textup{(c)} The number of sides not divisible by $3$ is congruent to $WH$ modulo $3$, and
 there are at least five of them.\upr
 
-The congruence in (c) needs no primitivity. For (a) let $p$ be the smallest prime factor of $m$: Theorem~5.3 gives nine if $p$ is odd, and Lemma~3.1 gives eight if $p=2$. If $m$ has any odd prime factor, Theorem~5.3 gives nine, so eight is in question only for powers of two. For $m=2$ eight is attained, by the square of side $110$.
+The congruence in (c) needs no primitivity. For (a) let $p$ be the smallest prime factor of $m$: Theorem~5.3 gives nine if $p$ is odd, and Lemma~3.1 gives eight if $p=2$. The case $m=4$ is Theorem~4.3(a), and it gives ten for every multiple $m$ of~$4$. So for $m\ge3$ there are always at least nine, and eight is attained only for $m=2$, by the square of side~$110$.
 The proof of (b) is not repeated here: Lean checks it (\texttt{Five.lean}), and version~3 of this paper
 \cite[Sections 4 and 7]{5} writes it out. The congruence in (c) is the argument at the end of
 Section~6. By Theorem~7.1 it leaves only three nonmultiples, if $3\mid WH$, or four, if $WH\equiv1\pmod3$, to be excluded. Lean does this in \texttt{Three.lean}; we do not write it out.
@@ -1030,8 +1061,8 @@ $m/g$ divides some $D\le\binom d{\lfloor d/2\rfloor}$.\pmark
 The Lean proof has the same steps, but replaces the matrix-tree theorem by a Cauchy--Binet sum over determinants that are $0$ or $\pm1$.
 
 \lead{What it adds.} Since $\binom{10}5=252$, a prime $p>252$ that divides the board or a tile of a primitive perfect squared square has
-at least eleven nonmultiples. For smaller primes Theorem~1.2 is as good or better. For eight deletions (c) gives the factor
-$\binom84=70$. With Theorem~1.3, eight deletions can multiply the gcd of a perfect squared square only by $1,2,4,8,16,32$ or $64$ (Lean: \lean{delete_eight_two_pow}).
+at least eleven nonmultiples. For smaller primes Theorem~1.2 is as good or better. For eight deletions (c) gives only the factor
+$\binom84=70$, where Theorem~1.3 gives~$2$; the interest of (c) is in many deletions.
 
 \lead{The conditions.} Some condition is needed in (b): if $p$ divides neither the board nor any tile, then $k$ is the number of all tiles, and $p$ can be any large prime.
 For rectangles it is enough that $p$ divides the side of some tile, with a weaker bound:
@@ -1066,27 +1097,16 @@ whether his constant can replace the $2$ in $2^k$.
 
 \stitle{9}{What is open}\label{open}
 
-\lead{The factor four.} Theorems 1.3 and~8.1 leave the powers of two up to $64$. We expect that eight deletions can
-only double the gcd. By Theorems 1.2 and~1.3, a larger factor would need a primitive square with exactly eight
-sides not divisible by $4$, the same eight being its odd sides. Two computations that are
-\emph{not} verified in Lean point against it. In an enumeration of the possible
-arrangements of eight odd tiles modulo $2$ (\texttt{probes/seven8.py}, $2{,}242$ labelled
-configurations), none lifts to residues modulo $4$ (\texttt{probes/mod4.py}); the
-soundness of that enumeration is argued only on paper. And in the $47{,}404$ squares of the
-catalogues \cite{1} of simple squares of orders $21$ to $29$ and compound squares of orders $24$ to
-$33$, all $4{,}106$ with eight odd sides keep gcd exactly $2$ after their deletion
-(\texttt{probes/catalogue.py}). The method of Sections 5 and~6 assumes that $p$ is odd: for
-$p=2$ the relation $2d\equiv0$ says nothing.
+\lead{Multiples of four.} We do not know whether nine is attained in Theorem~1.2(d), nor whether nine deletions can multiply the gcd by~$4$.
 
-\lead{Primes from five on.} Theorem~1.2 gives ten, and we do not know the exact minimum for any of these primes. It is probably larger. For $p>252$ it is at least eleven, by Theorem~8.1 if $p$ divides the board or a tile; otherwise all tiles count, and there are at least $21$ \cite{4}. In the same catalogues the
+\lead{Primes from five on.} Theorem~1.2 gives ten, and we do not know the exact minimum for any of these primes. It is probably larger. For $p>252$ it is at least eleven, by Theorem~8.1 if $p$ divides the board or a tile; otherwise all tiles count, and there are at least $21$ \cite{4}. In the $47{,}404$ squares of the catalogues \cite{1} of simple squares of orders $21$ to $29$ and compound squares of orders $24$ to $33$ (\texttt{probes/catalogue.py}) the
 smallest numbers of nonmultiples are, for squares with $p\mid n$ and with $p\nmid n$
 respectively, $14$ and $14$ for $p=5$, $15$ and $13$ for $p=7$, and $16$ and $17$ for $p=11$.
 Lean checks one square for each of these six numbers (\texttt{TileGcd/Catalogue.lean}), so they are upper bounds for the minima. That no square in the catalogues has fewer is not checked in Lean.
 
 \lead{Rectangles.} The exact minimum over all primitive rectangles is proved here for $p=2$ and $p=3$.
 A computation that is not verified in Lean (\texttt{probes/rect.py}, \texttt{notes/rect.md}) indicates that the
-values in the table of Section~7 are also the minima for $p=5,7,11$. It is also open whether eight
-is attained in Theorem~7.3(a) for $m=4,8,16,\ldots$, and six in Theorem~7.3(b); there only the case $p\nmid W$ is left, by Theorem~6.2.
+values in the table of Section~7 are also the minima for $p=5,7,11$. It is also open whether ten is attained in Theorem~7.3(a) for $m=4$, and six in Theorem~7.3(b); there only the case $p\nmid W$ is left, by Theorem~6.2.
 
 \stitle{10}{Lean verification and old numbers}\label{lean}
 
@@ -1113,14 +1133,15 @@ The last column of the table gives the numbers in version~5 (Hexagon 2612.05700)
 \toprule
 {\sffamily\bfseries Here}&{\sffamily\bfseries Lean name (namespace \texttt{TileGcd})}&{\sffamily\bfseries Before}\\\midrule
 1.1 & \lean{delete_seven} & 1.1\\
-1.2 & \lean{eight_nine}, \lean{nine_ten}, \lean{ten_nonmult}, \lean{eight_nonmult_modulus} & 1.3, 1.5, O\\
-1.3 & \lean{delete_eight} & 1.4\\
+1.2 & \lean{eight_nine}, \lean{nine_ten}, \lean{ten_nonmult}, \lean{nine_nonmult_four}; also \lean{eight_nonmult_modulus} & 1.3, 1.5, O; (d) new\\
+1.3 & \lean{delete_eight_double}; for odd primes alone \lean{delete_eight} & 1.4, weaker\\
 1.4 & \lean{Witness.eight_deletions_change}, \lean{Witness.nine_odd}, \lean{Witness.nine_deletions_change}, \lean{Witness.ten_deletions_change} & 1.2, 1.5, O\\
 2.1 & \lean{scale}, \lean{transfer} & 2.1\\
 2.2 & \lean{exists_rect}, \lean{Packed.rational} & 2.2, O 4\\
 3.1, 3.2 & \lean{eight_nonmult_of_dvd}, \lean{eight_nine} & O 2, O 3\\
 Figs.~1, 3 & \lean{Witness.four_witnesses} (Figure 3) & O, Figs.~1, 2\\
 4.1, 4.2 & \lean{potential}, \lean{level_law}, \lean{class_law} & 3.1, 3.2\\
+4.3 & \lean{ten_nonmult_four}, \lean{nine_nonmult_four} & new\\
 Figure 4 & \lean{Witness.level_sums}, \lean{Witness.surrounded} & Figure 3\\
 5.1, 5.2 & \lean{net_zero}, \lean{net_one}, \lean{nine_le_of_net}, \lean{ten_le_of_net} & 4.1, 4.2\\
 5.3 & \lean{nine_nonmult_of_dvd}, \lean{nine_nonmult_of_not_dvd}, \lean{Witness.nine_rect} & 4.3\\
@@ -1132,11 +1153,10 @@ Figure 4 & \lean{Witness.level_sums}, \lean{Witness.surrounded} & Figure 3\\
 6.2 & \lean{ten_nonmult_rect}, \lean{ten_nonmult} & new\\
 7.1 & \lean{three_nonmult}, \lean{delete_two} & 6.1\\
 7.2 & \lean{Witness.sharp_two}, \lean{Witness.three_deletions_change} & 6.2\\
-7.3 & \lean{eight_nonmult_of_dvd}, \lean{six_nonmult_rect}, \lean{card_mod_three}, \lean{five_nonmult_of_three} & 6.3; 6 in (a)\\
+7.3 & \lean{eight_nonmult_of_dvd}, \lean{ten_nonmult_four}, \lean{six_nonmult_rect}, \lean{card_mod_three}, \lean{five_nonmult_of_three} & 6.3; 6 in (a)\\
 Table, \S7 & \lean{Witness.witness_three}, and the same for \lean{five}, \lean{seven}, \lean{eleven} & Table, \S6\\
 8.1 & \lean{Repeated.modulus_bound}, \lean{Repeated.prime_le}, \lean{Repeated.prime_lt_two_pow}, \lean{Repeated.delete_factor_le} & 7.1\\
 8.2 & \lean{Repeated.prime_lt_sq}, \lean{Repeated.prime_lt_four_pow} & 7.2\\
-\S8 & \lean{delete_eight_two_pow} & \S7\\
 \S9 & \lean{Catalogue.five_dvd} and five more & \S8\\
 Figs.~5, 6, 7 & & Figs.~4, 1, 5\\
 \bottomrule

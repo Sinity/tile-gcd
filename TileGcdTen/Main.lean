@@ -130,18 +130,18 @@ end TileGcdTen
 namespace TileGcd
 open Finset
 
-variable {p W H n : ℕ} {S : Finset ℕ} {x y : ℕ → ℕ}
+variable {W H : ℕ} {S : Finset ℕ} {x y : ℕ → ℕ}
 
 /-- If a prime `p ≥ 5` divides both sides of a primitive perfect squared rectangle, at least ten
 sides are not divisible by `p`. -/
-theorem ten_nonmult_rect (h : Rect W H S x y) (hg : S.gcd id = 1) (pp : p.Prime) (h5 : 5 ≤ p)
-    (hW : p ∣ W) (hH : p ∣ H) : 10 ≤ (nonmult p S).card :=
+theorem ten_nonmult_rect {p : ℕ} (h : Rect W H S x y) (hg : S.gcd id = 1) (pp : p.Prime)
+    (h5 : 5 ≤ p) (hW : p ∣ W) (hH : p ∣ H) : 10 ≤ (nonmult p S).card :=
   TileGcdTen.ten_nonmult_of_dvd h hg pp h5 hW hH
 
 /-- In a primitive perfect squared square, at least ten sides are not divisible by a prime
 `p ≥ 5`. -/
-theorem ten_nonmult (h : Rect n n S x y) (hg : S.gcd id = 1) (pp : p.Prime) (h5 : 5 ≤ p) :
-    10 ≤ (nonmult p S).card := by
+theorem ten_nonmult {n p : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) (pp : p.Prime)
+    (h5 : 5 ≤ p) : 10 ≤ (nonmult p S).card := by
   by_cases hn : p ∣ n
   · exact ten_nonmult_rect h hg pp h5 hn hn
   · exact TileGcdTen.ten_nonmult_of_not_dvd h pp h5 hn

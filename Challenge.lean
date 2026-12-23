@@ -28,8 +28,8 @@ divisor of the remaining sides, `S.gcd id`, can change. The main results:
 * deleting at most seven tiles from a perfect squared square never changes the
   gcd, and a square of side 110 shows that eight deletions can;
 * in a primitive perfect squared square (gcd one) every odd prime fails to
-  divide at least nine sides, so eight deletions can multiply the gcd only by a
-  power of two, at most 64;
+  divide at least nine sides, and so does the number four, so eight deletions
+  leave the gcd unchanged or double it;
 * every prime greater than three fails to divide at least ten sides, and at least eight sides are
   odd, nine if the side of the board is odd;
 * for the prime three the exact minimum is nine if three divides the side of the
@@ -171,6 +171,17 @@ theorem delete_eight_two_pow {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc
     ∃ k ≤ 6, (S \ D).gcd id = 2 ^ k * S.gcd id := by
   sorry
 
+/-- **Eight deletions.** Deleting at most eight tiles from a perfect squared square leaves the gcd
+of the sides unchanged or doubles it. -/
+theorem delete_eight_double {n : ℕ} (h : Rect n n S x y) {D : Finset ℕ} (hc : D.card ≤ 8) :
+    (S \ D).gcd id = S.gcd id ∨ (S \ D).gcd id = 2 * S.gcd id := by
+  sorry
+
+/-- In a primitive perfect squared square, at least nine sides are not multiples of four. -/
+theorem nine_nonmult_four {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) :
+    9 ≤ (nonmult 4 S).card := by
+  sorry
+
 /-- In a primitive perfect squared square of side `n`, at least nine sides are
 not divisible by three if `3 ∣ n`, and at least ten otherwise. -/
 theorem nine_ten {n : ℕ} (h : Rect n n S x y) (hg : S.gcd id = 1) :
@@ -213,6 +224,12 @@ theorem six_nonmult (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 �
 are not multiples of `m`. -/
 theorem eight_nonmult_of_dvd (h : Rect W H S x y) (hg : S.gcd id = 1) {m : ℕ} (hm : 2 ≤ m)
     (hW : m ∣ W) (hH : m ∣ H) : 8 ≤ (nonmult m S).card := by
+  sorry
+
+/-- If four divides both sides of a primitive perfect squared rectangle, at least ten sides are
+not multiples of four. -/
+theorem ten_nonmult_four (h : Rect W H S x y) (hg : S.gcd id = 1) (hW : 4 ∣ W) (hH : 4 ∣ H) :
+    10 ≤ (nonmult 4 S).card := by
   sorry
 
 /-- If a prime `p ≥ 5` divides both sides of a primitive perfect squared rectangle, at least ten

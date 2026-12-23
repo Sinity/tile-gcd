@@ -1,4 +1,6 @@
-import TileGcdTen.Search
+module
+
+public meta import TileGcdTen.Search
 
 /-!
 Writes the files `TileGcdTen/Zero*.lean` and `TileGcdTen/One*.lean`: the search is cut into runs of
@@ -6,6 +8,8 @@ at most `lim` states. Usage: `scripts/plan.sh`.
 -/
 
 open TileGcdTen TileGcd.Search
+
+meta section
 
 instance : Inhabited State := ⟨start⟩
 
@@ -94,6 +98,8 @@ def write (name : String) (K : Nat) (bat : Bool) (lim perFile : Nat) (prev : Str
     before := s!"TileGcdTen.{name}{f + 1}"
     IO.FS.writeFile s!"TileGcdTen/{name}{f + 1}.lean" out
   return before
+
+end
 
 #eval do
   let z ← write "Zero" 9 false 3000 25 "TileGcdTen.Search"
