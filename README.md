@@ -10,7 +10,7 @@ The numbers are side lengths. Left: Duijvestijn's square 110A of side 110 has gc
 
 The reason is a bound for each prime. In a *primitive* perfect squared square (sides with gcd 1), at least eight sides are odd, and at least nine if the side of the board is odd. For the prime 3, at least nine sides are not divisible by 3 if 3 divides the side of the board, and at least ten otherwise. These four bounds are sharp. For every prime from 5 on, at least **ten** sides are not divisible by it. At least nine sides are not divisible by 4, so eight deletions never multiply the gcd by 4.
 
-Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/95f589af-1a24-44a4-a80a-fd0239b32595) · [Palomar registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=2). New in version 6: the bound for primes from 5 on is ten instead of nine, eight deletions can only double the gcd, and the paper contains the earlier paper *Odd tiles in a perfect squared square* ([Hexagon 2612.05367](https://hexagonmath.org/2612.05367)). The registry entry has the 41 statements of version 5.
+Published at [Hexagon 2612.05700](https://hexagonmath.org/2612.05700) · [Diderot](https://projectdiderot.com/papers/0e38c5e4-4469-4ef5-ac6c-c1a34dea7b72) · [Palomar registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000020&version=2). New in version 6: the bound for primes from 5 on is ten instead of nine, eight deletions can only double the gcd, and the paper contains the earlier paper *Odd tiles in a perfect squared square* ([Hexagon 2612.05367](https://hexagonmath.org/2612.05367)). The registry entry has the 41 statements of version 5.
 
 ## What is proved in Lean
 
