@@ -1,5 +1,7 @@
 # Odd tiles and the gcd of a perfect squared square
 
+**This repository has moved to [tilings](https://github.com/Sinity/tilings), folder [`papers/tile-gcd`](https://github.com/Sinity/tilings/tree/main/papers/tile-gcd), with its history.** New versions of the paper and of the Lean proofs appear only there. This repository stays readable but is no longer maintained.
+
 [Paper, version 7 (PDF)](paper/tile-gcd.pdf) · Statements: [1](Challenge.lean), [2](lean-tile-primes/TilePrimesChallenge.lean) · Lean proofs: [`TileGcd`](TileGcd/), [`lean-tile-primes`](lean-tile-primes/) · Provenance: [1](formalization.yaml), [2](lean-tile-primes/formalization.yaml) · [Computations](probes/)
 
 Dissect a square into at least two squares of distinct integer sides, and let *g* be the gcd of the sides. **Deleting any seven tiles never changes *g*.** Eight deletions can double it, so seven is best possible; they can do nothing worse.
